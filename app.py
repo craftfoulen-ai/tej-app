@@ -1,12 +1,14 @@
-"""Application web de gestion des factures fournisseurs et de télédéclaration
-des retenues à la source (Tunisie).
+"""Application web de gestion des factures fournisseurs, des paiements et de
+télédéclaration des retenues à la source (Tunisie).
 
-Tables : declarant, beneficiaire, facture, ligne_facture.
+Tables : declarant, beneficiaire, facture, ligne_facture, paiement.
   - Facture : bénéficiaire/fournisseur, numéro, date, Total HT, Total TVA,
     Timbre, Total TTC, statut (En instance / Payée).
   - Ligne : taux TVA (0 / 7 / 13 / 19), montant HT, TVA.
-  - Paiement & RS (saisis au moment du paiement) : date de paiement,
-    code opération RS1→RS11, taux RS, assiette, CNPC, prise en charge.
+  - Paiement : menu dédié — choix du fournisseur, sélection de ses factures
+    « En instance », référence de paiement sur 14 caractères, date de paiement
+    et paramètres RS (code opération RS1→RS11, taux, assiette, CNPC,
+    prise en charge).
 Génère le fichier XML DeclarationsRS conforme aux schémas officiels :
   - TEJDeclarationRS_v1.0.xsd
   - TEJRSCodesOperations_v1.0.xsd
@@ -16,7 +18,9 @@ import json
 import math
 import os
 import re
+import secrets
 import sqlite3
+import string
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
 from xml.sax.saxutils import escape
@@ -56,6 +60,7 @@ REGEX_MF = re.compile(r"^\d{7}[A-Z]$")
 REGEX_CIN = re.compile(r"^\d{8}$")
 REGEX_EMAIL = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
 REGEX_ANNEE = re.compile(r"^20\d{2}$")
+LONGUEUR_REFERENCE = 14
 
 # ---------------------------------------------------------------------------
 # Base de données
@@ -85,21 +90,28 @@ CREATE TABLE IF NOT EXISTS beneficiaire (
     email TEXT NOT NULL,
     telephone TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS paiement (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    declarant_id INTEGER NOT NULL REFERENCES declarant(id),
+    beneficiaire_id INTEGER NOT NULL REFERENCES beneficiaire(id),
+    reference TEXT NOT NULL UNIQUE,
+    date_paiement TEXT NOT NULL,
+    code_operation TEXT NOT NULL,
+    taux_rs REAL NOT NULL,
+    base_rs TEXT NOT NULL DEFAULT 'HT' CHECK (base_rs IN ('HT','TTC')),
+    cnpc INTEGER NOT NULL DEFAULT 0 CHECK (cnpc IN (0,1)),
+    p_charge INTEGER NOT NULL DEFAULT 0 CHECK (p_charge IN (0,1)),
+    declaration_etat TEXT CHECK (declaration_etat IN ('declare','annule'))
+);
 CREATE TABLE IF NOT EXISTS facture (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     declarant_id INTEGER NOT NULL REFERENCES declarant(id),
     beneficiaire_id INTEGER NOT NULL REFERENCES beneficiaire(id),
     numero TEXT NOT NULL,
     date_facture TEXT NOT NULL,
-    date_paiement TEXT,
     timbre INTEGER NOT NULL DEFAULT 1000,
     statut TEXT NOT NULL DEFAULT 'en_instance' CHECK (statut IN ('en_instance','payee')),
-    declaration_etat TEXT CHECK (declaration_etat IN ('declare','annule')),
-    code_operation TEXT,
-    taux_rs REAL,
-    base_rs TEXT CHECK (base_rs IN ('HT','TTC')),
-    cnpc INTEGER NOT NULL DEFAULT 0 CHECK (cnpc IN (0,1)),
-    p_charge INTEGER NOT NULL DEFAULT 0 CHECK (p_charge IN (0,1)),
+    paiement_id INTEGER REFERENCES paiement(id),
     UNIQUE (declarant_id, numero)
 );
 CREATE TABLE IF NOT EXISTS ligne_facture (
@@ -134,7 +146,7 @@ def init_db():
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='facture'").fetchone()
     if exists:
         cols = {r[1] for r in db.execute("PRAGMA table_info(facture)")}
-        if "numero" not in cols:
+        if "paiement_id" not in cols:
             db.close()
             os.replace(DB_PATH, DB_PATH + "-old-" + datetime.now().strftime("%Y%m%d%H%M%S"))
             db = sqlite3.connect(DB_PATH)
@@ -190,24 +202,51 @@ def compute_ligne(data):
     return {"montant_tva": montant_tva, "montant_ttc": ht + montant_tva}
 
 
-def ligne_montant_rs(ligne, facture):
-    if not facture["code_operation"] or facture["taux_rs"] is None:
-        return 0
-    base = ligne["montant_ht"]
-    if facture.get("base_rs") == "TTC":
-        base += ligne["montant_tva"]
-    return round_millimes(base * float(facture["taux_rs"]) / 100.0)
-
-
 def facture_totals(fac):
     lignes = fac["lignes"]
     ht = sum(l["montant_ht"] for l in lignes)
     tva = sum(l["montant_tva"] for l in lignes)
     timbre = int(fac["timbre"])
     ttc = ht + tva + timbre
-    rs = sum(ligne_montant_rs(l, fac) for l in lignes)
-    return {"ht": ht, "tva": tva, "timbre": timbre, "ttc": ttc,
-            "rs": rs, "net": ttc - rs}
+    return {"ht": ht, "tva": tva, "timbre": timbre, "ttc": ttc}
+
+
+def ligne_montant_rs(ligne, paiement):
+    base = ligne["montant_ht"]
+    if paiement["base_rs"] == "TTC":
+        base += ligne["montant_tva"]
+    return round_millimes(base * float(paiement["taux_rs"]) / 100.0)
+
+
+def paiement_totals(p):
+    tot = {"ht": 0, "tva": 0, "timbre": 0, "ttc": 0, "rs": 0,
+           "nb_factures": 0, "nb_lignes": 0}
+    for fac in p["factures"]:
+        tot["nb_factures"] += 1
+        tot["timbre"] += fac["timbre"]
+        for l in fac["lignes"]:
+            tot["nb_lignes"] += 1
+            tot["ht"] += l["montant_ht"]
+            tot["tva"] += l["montant_tva"]
+            tot["ttc"] += l["montant_ttc"] + fac["timbre"]
+            tot["rs"] += ligne_montant_rs(l, p)
+    tot["net"] = tot["ttc"] - tot["rs"]
+    return tot
+
+# ---------------------------------------------------------------------------
+# Référence de paiement (14 caractères)
+# ---------------------------------------------------------------------------
+
+def generer_reference_paiement():
+    """'PAY' + AAMMJJ + 5 caractères aléatoires = 14 caractères uniques."""
+    alphabet = string.ascii_uppercase + string.digits
+    while True:
+        ref = ("PAY" + datetime.now().strftime("%y%m%d")
+               + "".join(secrets.choice(alphabet) for _ in range(5)))
+        if len(ref) != LONGUEUR_REFERENCE:
+            continue
+        if not query("SELECT 1 FROM paiement WHERE reference=?", (ref,), one=True):
+            return ref
 
 # ---------------------------------------------------------------------------
 # Validation (règles issues des XSD)
@@ -298,18 +337,18 @@ def _el(parent, tag, text=None, **attrs):
     return el
 
 
-def build_operation_xml(parent, ligne, fac):
-    op = _el(parent, "Operation", IdTypeOperation=fac["code_operation"])
-    _el(op, "AnneeFacturation", fac["date_facture"][:4])
-    _el(op, "CNPC", fac["cnpc"])
-    _el(op, "P_Charge", fac["p_charge"])
+def build_operation_xml(parent, ligne, facture, paiement):
+    op = _el(parent, "Operation", IdTypeOperation=paiement["code_operation"])
+    _el(op, "AnneeFacturation", facture["date_facture"][:4])
+    _el(op, "CNPC", paiement["cnpc"])
+    _el(op, "P_Charge", paiement["p_charge"])
     _el(op, "MontantHT", ligne["montant_ht"])
-    _el(op, "TauxRS", f"{float(fac['taux_rs']):.2f}")
+    _el(op, "TauxRS", f"{float(paiement['taux_rs']):.2f}")
     if ligne["taux_tva"]:
         _el(op, "TauxTVA", f"{float(ligne['taux_tva']):.2f}")
         _el(op, "MontantTVA", ligne["montant_tva"])
     _el(op, "MontantTTC", ligne["montant_ttc"])
-    montant_rs = ligne_montant_rs(ligne, fac)
+    montant_rs = ligne_montant_rs(ligne, paiement)
     _el(op, "MontantRS", montant_rs)
     _el(op, "MontantNetServi", ligne["montant_ttc"] - montant_rs)
 
@@ -338,7 +377,7 @@ def build_taxpayer_xml(parent, tag, b):
 
 
 def build_declaration_xml(declarant, annee, mois, acte_depot,
-                          factures_ajout, factures_annul):
+                          paiements_ajout, paiements_annul):
     root = _el(None, "DeclarationsRS", VersionSchema="1.0")
 
     dec = _el(root, "Declarant")
@@ -351,18 +390,19 @@ def build_declaration_xml(declarant, annee, mois, acte_depot,
     _el(ref, "AnneeDepot", annee)
     _el(ref, "MoisDepot", mois)
 
-    if factures_ajout:
+    if paiements_ajout:
         ajouter = _el(root, "AjouterCertificats")
-        for fac in factures_ajout:
-            tot = fac["totaux"]
+        for p in paiements_ajout:
+            tot = p["totaux"]
             certif = _el(ajouter, "Certificat")
-            build_taxpayer_xml(certif, "Beneficiaire", fac["beneficiaire"])
+            build_taxpayer_xml(certif, "Beneficiaire", p["beneficiaire"])
             _el(certif, "DatePayement",
-                datetime.strptime(fac["date_paiement"], "%Y-%m-%d").strftime("%d/%m/%Y"))
-            _el(certif, "Ref_certif_chez_declarant", fac["numero"])
+                datetime.strptime(p["date_paiement"], "%Y-%m-%d").strftime("%d/%m/%Y"))
+            _el(certif, "Ref_certif_chez_declarant", p["reference"])
             liste = _el(certif, "ListeOperations")
-            for l in fac["lignes"]:
-                build_operation_xml(liste, l, fac)
+            for fac in p["factures"]:
+                for l in fac["lignes"]:
+                    build_operation_xml(liste, l, fac, p)
             total = _el(certif, "TotalPayement")
             _el(total, "TotalMontantHT", tot["ht"])
             _el(total, "TotalMontantTVA", tot["tva"])
@@ -370,11 +410,11 @@ def build_declaration_xml(declarant, annee, mois, acte_depot,
             _el(total, "TotalMontantRS", tot["rs"])
             _el(total, "TotalMontantNetServi", tot["net"])
 
-    if factures_annul:
+    if paiements_annul:
         annuler = _el(root, "AnnulerCertificats")
-        for fac in factures_annul:
+        for p in paiements_annul:
             c = _el(annuler, "Certificat")
-            _el(c, "Ref_certif_chez_declarant", fac["numero"])
+            _el(c, "Ref_certif_chez_declarant", p["reference"])
 
     from xml.dom import minidom
     return minidom.parseString(ET.tostring(root)).toprettyxml(indent="\t", encoding="UTF-8").decode("utf-8")
@@ -407,31 +447,53 @@ def facture_full(f_id):
     fac["beneficiaire"] = dict(get_beneficiaire(fac["beneficiaire_id"]))
     return fac
 
+
+def paiement_full(p_id):
+    row = query("SELECT * FROM paiement WHERE id = ?", (p_id,), one=True)
+    if row is None:
+        return None
+    p = dict(row)
+    facs = query("SELECT * FROM facture WHERE paiement_id = ? ORDER BY numero", (p_id,))
+    p["factures"] = []
+    for f in facs:
+        fac = dict(f)
+        fac["lignes"] = [dict(l) for l in facture_lignes(f["id"])]
+        fac["totaux"] = facture_totals(fac)
+        p["factures"].append(fac)
+    p["totaux"] = paiement_totals(p)
+    p["beneficiaire"] = dict(get_beneficiaire(p["beneficiaire_id"]))
+    p["declarant"] = dict(query("SELECT * FROM declarant WHERE id=?", (p["declarant_id"],), one=True))
+    return p
+
 # ---------------------------------------------------------------------------
 # Routes : tableau de bord
 # ---------------------------------------------------------------------------
 
 @app.route("/")
 def dashboard():
+    mois_courant = date.today().strftime("%Y-%m")
+    rs_mois = 0
+    for p in query("SELECT * FROM paiement WHERE strftime('%Y-%m', date_paiement) = ?",
+                   (mois_courant,)):
+        rs_mois += paiement_totals(dict(p))["rs"]
     stats = {
         "declarants": query("SELECT COUNT(*) c FROM declarant", one=True)["c"],
         "beneficiaires": query("SELECT COUNT(*) c FROM beneficiaire", one=True)["c"],
-        "factures": query("SELECT COUNT(*) c FROM facture", one=True)["c"],
-        "rs_mois": 0,
+        "factures_en_instance": query(
+            "SELECT COUNT(*) c FROM facture WHERE statut='en_instance'", one=True)["c"],
+        "rs_mois": rs_mois,
     }
     dernieres = query(
-        "SELECT f.*, b.nom AS fournisseur, d.raison_sociale AS declarant "
+        "SELECT f.*, b.nom AS fournisseur, d.raison_sociale AS declarant, p.reference AS paiement_ref "
         "FROM facture f "
         "JOIN beneficiaire b ON b.id = f.beneficiaire_id "
         "JOIN declarant d ON d.id = f.declarant_id "
+        "LEFT JOIN paiement p ON p.id = f.paiement_id "
         "ORDER BY f.id DESC LIMIT 8")
     dernieres = [dict(f) for f in dernieres]
     for f in dernieres:
         f["lignes"] = [dict(l) for l in facture_lignes(f["id"])]
         f["totaux"] = facture_totals(f)
-        if (f["statut"] == "payee" and f["date_paiement"]
-                and f["date_paiement"][:7] == date.today().strftime("%Y-%m")):
-            stats["rs_mois"] += f["totaux"]["rs"]
     return render_template("dashboard.html", stats=stats, dernieres=dernieres,
                            fmt=fmt_dinars, statut_badge=STATUT_BADGE,
                            statut_labels=STATUT_LABELS)
@@ -566,10 +628,11 @@ def beneficiaire_delete(b_id):
 @app.route("/factures")
 def facture_list():
     factures = query(
-        "SELECT f.*, b.nom AS fournisseur, d.raison_sociale AS declarant "
+        "SELECT f.*, b.nom AS fournisseur, d.raison_sociale AS declarant, p.reference AS paiement_ref "
         "FROM facture f "
         "JOIN beneficiaire b ON b.id = f.beneficiaire_id "
         "JOIN declarant d ON d.id = f.declarant_id "
+        "LEFT JOIN paiement p ON p.id = f.paiement_id "
         "ORDER BY f.date_facture DESC, f.id DESC")
     factures = [dict(f) for f in factures]
     for f in factures:
@@ -618,59 +681,31 @@ def facture_detail(f_id):
     fac = facture_full(f_id)
     if fac is None:
         abort(404)
-    return render_template("facture_detail.html", fac=fac,
-                           codes=CODES_OPERATIONS, taux_tva=TAUX_TVA,
+    paiement = paiement_full(fac["paiement_id"]) if fac["paiement_id"] else None
+    op_libelle = ""
+    if paiement:
+        op_libelle = OPS_BY_CODE.get(paiement["code_operation"], {}).get("libelle", "")
+    return render_template("facture_detail.html", fac=fac, paiement=paiement,
+                           op_libelle=op_libelle,
+                           taux_tva=TAUX_TVA,
                            fmt=fmt_dinars, today=date.today().isoformat(),
-                           statut_badge=STATUT_BADGE, statut_labels=STATUT_LABELS,
-                           op_libelle=OPS_BY_CODE.get(fac["code_operation"], {}).get("libelle", ""))
+                           statut_badge=STATUT_BADGE, statut_labels=STATUT_LABELS)
 
 
 @app.route("/factures/<int:f_id>/delete", methods=["POST"])
 def facture_delete(f_id):
+    fac = query("SELECT * FROM facture WHERE id=?", (f_id,), one=True)
+    if fac is None:
+        abort(404)
+    if fac["paiement_id"]:
+        flash("Impossible de supprimer : la facture est réglée par un paiement.", "error")
+        return redirect(url_for("facture_detail", f_id=f_id))
     db = get_db()
     db.execute("DELETE FROM ligne_facture WHERE facture_id=?", (f_id,))
     db.execute("DELETE FROM facture WHERE id=?", (f_id,))
     db.commit()
     flash("Facture supprimée.", "success")
     return redirect(url_for("facture_list"))
-
-
-@app.route("/factures/<int:f_id>/payer", methods=["POST"])
-def facture_payer(f_id):
-    if facture_full(f_id) is None:
-        abort(404)
-    data = {
-        "date_paiement": request.form["date_paiement"],
-        "code_operation": request.form["code_operation"],
-        "taux_rs": request.form.get("taux_rs") or None,
-        "base_rs": request.form.get("base_rs", "HT"),
-        "cnpc": 1 if request.form.get("cnpc") else 0,
-        "p_charge": 1 if request.form.get("p_charge") else 0,
-    }
-    errors = validate_paiement(data)
-    if errors:
-        for err in errors:
-            flash(err, "error")
-        return redirect(url_for("facture_detail", f_id=f_id))
-    db = get_db()
-    db.execute(
-        "UPDATE facture SET statut='payee', declaration_etat=NULL, date_paiement=?, code_operation=?, "
-        "taux_rs=?, base_rs=?, cnpc=?, p_charge=? WHERE id=?",
-        (data["date_paiement"], data["code_operation"], float(data["taux_rs"]),
-         data["base_rs"], data["cnpc"], data["p_charge"], f_id))
-    db.commit()
-    flash("Facture marquée payée : la retenue à la source sera déclarée sur cette base.", "success")
-    return redirect(url_for("facture_detail", f_id=f_id))
-
-
-@app.route("/factures/<int:f_id>/en_instance", methods=["POST"])
-def facture_en_instance(f_id):
-    db = get_db()
-    db.execute("UPDATE facture SET statut='en_instance', declaration_etat=NULL, "
-               "date_paiement=NULL, code_operation=NULL, taux_rs=NULL WHERE id=?", (f_id,))
-    db.commit()
-    flash("Facture remise en instance (paiement et paramètres RS effacés).", "success")
-    return redirect(url_for("facture_detail", f_id=f_id))
 
 # ---------------------------------------------------------------------------
 # Routes : lignes de facture
@@ -681,6 +716,9 @@ def ligne_add(f_id):
     fac = facture_full(f_id)
     if fac is None:
         abort(404)
+    if fac["statut"] != "en_instance":
+        flash("Facture payée : ses lignes ne sont plus modifiables.", "error")
+        return redirect(url_for("facture_detail", f_id=f_id))
     data = {
         "montant_ht": parse_dinars(request.form["montant_ht"]),
         "taux_tva": request.form.get("taux_tva"),
@@ -707,11 +745,132 @@ def ligne_delete(l_id):
     ligne = query("SELECT * FROM ligne_facture WHERE id=?", (l_id,), one=True)
     if ligne is None:
         abort(404)
+    fac = query("SELECT * FROM facture WHERE id=?", (ligne["facture_id"],), one=True)
+    if fac["statut"] != "en_instance":
+        flash("Facture payée : ses lignes ne sont plus modifiables.", "error")
+        return redirect(url_for("facture_detail", f_id=fac["id"]))
     db = get_db()
     db.execute("DELETE FROM ligne_facture WHERE id=?", (l_id,))
     db.commit()
     flash("Ligne supprimée.", "success")
-    return redirect(url_for("facture_detail", f_id=ligne["facture_id"]))
+    return redirect(url_for("facture_detail", f_id=fac["id"]))
+
+# ---------------------------------------------------------------------------
+# Routes : paiements
+# ---------------------------------------------------------------------------
+
+@app.route("/paiements")
+def paiement_list():
+    paiements = query("SELECT * FROM paiement ORDER BY date_paiement DESC, id DESC")
+    paiements = [paiement_full(p["id"]) for p in paiements]
+    return render_template("paiements.html", paiements=paiements, fmt=fmt_dinars,
+                           op_libelle=lambda code: OPS_BY_CODE.get(code, {}).get("libelle", ""))
+
+
+@app.route("/paiements/nouvelle")
+def paiement_nouvelle():
+    declarants = query("SELECT * FROM declarant ORDER BY raison_sociale")
+    benefs = query("SELECT * FROM beneficiaire ORDER BY nom")
+    declarant_id = request.args.get("declarant_id")
+    beneficiaire_id = request.args.get("beneficiaire_id")
+    factures = []
+    fournisseur = None
+    if declarant_id and beneficiaire_id:
+        fournisseur = get_beneficiaire(beneficiaire_id)
+        factures = [dict(f) for f in query(
+            "SELECT * FROM facture WHERE declarant_id = ? AND beneficiaire_id = ? "
+            "AND statut = 'en_instance' ORDER BY date_facture, numero",
+            (declarant_id, beneficiaire_id))]
+        for f in factures:
+            f["lignes"] = [dict(l) for l in facture_lignes(f["id"])]
+            f["totaux"] = facture_totals(f)
+    return render_template("paiement_nouvelle.html",
+                           declarants=declarants, benefs=benefs,
+                           declarant_id=declarant_id, beneficiaire_id=beneficiaire_id,
+                           fournisseur=fournisseur, factures=factures,
+                           codes=CODES_OPERATIONS, fmt=fmt_dinars,
+                           today=date.today().isoformat())
+
+
+@app.route("/paiements/creer", methods=["POST"])
+def paiement_creer():
+    data = {
+        "declarant_id": request.form.get("declarant_id"),
+        "beneficiaire_id": request.form.get("beneficiaire_id"),
+        "date_paiement": request.form["date_paiement"],
+        "code_operation": request.form["code_operation"],
+        "taux_rs": request.form.get("taux_rs") or None,
+        "base_rs": request.form.get("base_rs", "HT"),
+        "cnpc": 1 if request.form.get("cnpc") else 0,
+        "p_charge": 1 if request.form.get("p_charge") else 0,
+    }
+    errors = validate_paiement(data)
+    ids_factures = [int(v) for v in request.form.getlist("factures")]
+    if not ids_factures:
+        errors.append("Sélectionnez au moins une facture en instance.")
+    if errors:
+        for err in errors:
+            flash(err, "error")
+        return redirect(url_for("paiement_nouvelle",
+                                declarant_id=data["declarant_id"] or "",
+                                beneficiaire_id=data["beneficiaire_id"] or ""))
+
+    factures = [query("SELECT * FROM facture WHERE id=?", (i,), one=True) for i in ids_factures]
+    factures = [f for f in factures if f]
+    for f in factures:
+        if (str(f["declarant_id"]) != str(data["declarant_id"])
+                or str(f["beneficiaire_id"]) != str(data["beneficiaire_id"])
+                or f["statut"] != "en_instance"):
+            flash(f"La facture {f['numero']} n'est plus en instance pour ce couple déclarant/fournisseur.", "error")
+            return redirect(url_for("paiement_nouvelle",
+                                    declarant_id=data["declarant_id"],
+                                    beneficiaire_id=data["beneficiaire_id"]))
+    if not factures:
+        flash("Aucune facture valide sélectionnée.", "error")
+        return redirect(url_for("paiement_nouvelle",
+                                declarant_id=data["declarant_id"],
+                                beneficiaire_id=data["beneficiaire_id"]))
+
+    db = get_db()
+    reference = generer_reference_paiement()
+    cur = db.execute(
+        "INSERT INTO paiement (declarant_id, beneficiaire_id, reference, date_paiement, "
+        "code_operation, taux_rs, base_rs, cnpc, p_charge) VALUES (?,?,?,?,?,?,?,?,?)",
+        (data["declarant_id"], data["beneficiaire_id"], reference, data["date_paiement"],
+         data["code_operation"], float(data["taux_rs"]), data["base_rs"],
+         data["cnpc"], data["p_charge"]))
+    paiement_id = cur.lastrowid
+    for f in factures:
+        db.execute("UPDATE facture SET statut='payee', paiement_id=? WHERE id=?",
+                   (paiement_id, f["id"]))
+    db.commit()
+    flash(f"Paiement {reference} enregistré : {len(factures)} facture(s) réglée(s).", "success")
+    return redirect(url_for("paiement_detail", p_id=paiement_id))
+
+
+@app.route("/paiements/<int:p_id>")
+def paiement_detail(p_id):
+    p = paiement_full(p_id)
+    if p is None:
+        abort(404)
+    return render_template("paiement_detail.html", p=p, fmt=fmt_dinars,
+                           op_libelle=OPS_BY_CODE.get(p["code_operation"], {}).get("libelle", ""))
+
+
+@app.route("/paiements/<int:p_id>/annuler", methods=["POST"])
+def paiement_annuler(p_id):
+    p = query("SELECT * FROM paiement WHERE id=?", (p_id,), one=True)
+    if p is None:
+        abort(404)
+    if p["declaration_etat"] == "declare":
+        flash("Paiement déjà déclaré : annulez-le via une déclaration rectificative.", "error")
+        return redirect(url_for("paiement_detail", p_id=p_id))
+    db = get_db()
+    db.execute("UPDATE facture SET statut='en_instance', paiement_id=NULL WHERE paiement_id=?", (p_id,))
+    db.execute("DELETE FROM paiement WHERE id=?", (p_id,))
+    db.commit()
+    flash("Paiement annulé : les factures sont de nouveau en instance.", "success")
+    return redirect(url_for("paiement_list"))
 
 # ---------------------------------------------------------------------------
 # Routes : déclaration RS
@@ -722,8 +881,7 @@ def declaration():
     declarants = query("SELECT * FROM declarant ORDER BY raison_sociale")
     ctx = {
         "declarants": declarants,
-        "factures": [],
-        "non_eligibles": [],
+        "paiements": [],
         "annulables": [],
         "annee": date.today().year,
         "mois": f"{date.today().month:02d}",
@@ -743,32 +901,19 @@ def declaration():
             decl_id = request.form.get("declarant_id")
             mois_sql = f"{annee}-{mois}"
             if decl_id:
-                base = ("SELECT f.id FROM facture f "
-                        "WHERE f.declarant_id = ? AND strftime('%Y-%m', f.date_paiement) = ? ")
+                base = ("SELECT id FROM paiement WHERE declarant_id = ? "
+                        "AND strftime('%Y-%m', date_paiement) = ? ")
                 params = [decl_id, mois_sql]
             else:
-                base = ("SELECT f.id FROM facture f "
-                        "WHERE strftime('%Y-%m', f.date_paiement) = ? ")
+                base = "SELECT id FROM paiement WHERE strftime('%Y-%m', date_paiement) = ? "
                 params = [mois_sql]
-            eligibles = query(base + "AND f.statut='payee' AND f.declaration_etat IS NULL "
-                              "AND f.code_operation IS NOT NULL ORDER BY f.id", params)
-            ctx["factures"] = [facture_full(f["id"]) for f in eligibles]
-            if decl_id:
-                base_ne = ("SELECT f.*, b.nom AS fournisseur FROM facture f "
-                           "JOIN beneficiaire b ON b.id = f.beneficiaire_id "
-                           "WHERE f.declarant_id = ? AND strftime('%Y-%m', f.date_facture) = ? ")
-            else:
-                base_ne = ("SELECT f.*, b.nom AS fournisseur FROM facture f "
-                           "JOIN beneficiaire b ON b.id = f.beneficiaire_id "
-                           "WHERE strftime('%Y-%m', f.date_facture) = ? ")
-            non_elig = query(base_ne + "AND f.statut='en_instance' ORDER BY f.id", params)
-            ctx["non_eligibles"] = [dict(f) for f in non_elig]
-            ctx["annulables"] = [facture_full(f["id"]) for f in
-                                 query(base + "AND f.declaration_etat='declare' ORDER BY f.id", params)]
+            ctx["paiements"] = [paiement_full(p["id"]) for p in
+                                query(base + "AND declaration_etat IS NULL ORDER BY id", params)]
+            ctx["annulables"] = [paiement_full(p["id"]) for p in
+                                 query(base + "AND declaration_etat='declare' ORDER BY id", params)]
     elif request.method == "POST" and request.form.get("action") == "generate":
         return generate_xml()
-    return render_template("declaration.html", **ctx, fmt=fmt_dinars,
-                           statut_badge=STATUT_BADGE, statut_labels=STATUT_LABELS)
+    return render_template("declaration.html", **ctx, fmt=fmt_dinars)
 
 
 def generate_xml():
@@ -779,9 +924,9 @@ def generate_xml():
     declarant = query("SELECT * FROM declarant WHERE id=?", (decl_id,), one=True) if decl_id else None
     ids_ajout = [int(v) for v in request.form.getlist("ajouter")]
     ids_annul = [int(v) for v in request.form.getlist("annuler")]
-    ajout = [facture_full(i) for i in ids_ajout]
-    annul = [dict(query("SELECT * FROM facture WHERE id=?", (i,), one=True)) for i in ids_annul]
-    annul = [f for f in annul if f]
+    ajout = [paiement_full(i) for i in ids_ajout]
+    annul = [dict(query("SELECT * FROM paiement WHERE id=?", (i,), one=True)) for i in ids_annul]
+    annul = [p for p in annul if p]
 
     if not REGEX_ANNEE.match(annee):
         flash("Année de dépôt invalide (20XX).", "error")
@@ -790,20 +935,20 @@ def generate_xml():
         flash("Sélectionnez un déclarant.", "error")
         return redirect(url_for("declaration"))
     if not ajout and not annul:
-        flash("Sélectionnez au moins une facture à ajouter ou à annuler.", "error")
+        flash("Sélectionnez au moins un paiement à ajouter ou à annuler.", "error")
         return redirect(url_for("declaration"))
-    for fac in ajout:
-        if not fac["lignes"]:
-            flash(f"Facture {fac['numero']} : au moins une ligne est requise.", "error")
+    for p in ajout:
+        if not p["factures"]:
+            flash(f"Paiement {p['reference']} : aucune facture rattachée.", "error")
             return redirect(url_for("declaration"))
 
     xml = build_declaration_xml(declarant, annee, mois, acte, ajout, annul)
 
     db = get_db()
-    for fac in ajout:
-        db.execute("UPDATE facture SET declaration_etat='declare' WHERE id=?", (fac["id"],))
-    for fac in annul:
-        db.execute("UPDATE facture SET declaration_etat='annule' WHERE id=?", (fac["id"],))
+    for p in ajout:
+        db.execute("UPDATE paiement SET declaration_etat='declare' WHERE id=?", (p["id"],))
+    for p in annul:
+        db.execute("UPDATE paiement SET declaration_etat='annule' WHERE id=?", (p["id"],))
     db.commit()
 
     filename = f"DeclarationsRS_{declarant['matricule_fiscal']}_{annee}{mois}_{acte}.xml"

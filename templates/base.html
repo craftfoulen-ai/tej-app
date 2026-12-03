@@ -21,6 +21,7 @@
         <a href="{{ url_for('declarant_list') }}" class="{{ 'active' if request.endpoint == 'declarant_list' }}">👤 Déclarant</a>
         <a href="{{ url_for('beneficiaire_list') }}" class="{{ 'active' if request.endpoint == 'beneficiaire_list' }}">👥 Bénéficiaires</a>
         <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">🧾 Factures</a>
+        <a href="{{ url_for('paiement_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('paiement') }}">💳 Paiement</a>
         <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">📤 Déclaration RS</a>
       </nav>
       <div class="sidebar-footer">Conforme XSD TEJDeclarationRS 1.0<br>Montants en millimes</div>

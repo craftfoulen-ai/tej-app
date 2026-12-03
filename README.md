@@ -18,13 +18,21 @@ de télédéclaration des retenues à la source au format **TEJ (TEJDeclarationR
 
 ## Paiement et retenue à la source
 
-Au moment du paiement (« Marquer comme payée »), on saisit :
+Le paiement est géré dans le menu **« Paiement »** (séparé de la facture) :
 
-- la **date de paiement** (détermine le mois de déclaration),
-- le **code opération** (nature soumise à RS, codification RS1 → RS11),
-- le **taux RS** (pré-rempli à titre indicatif, modifiable) et l'**assiette**
-  (montant HT ou TTC y compris TVA),
-- les options **CNPC** (convention de non double imposition) et **prise en charge**.
+1. choix du **déclarant** et du **bénéficiaire/fournisseur à payer** ;
+2. affichage de ses factures **« En instance »** et sélection des factures à régler
+   (un paiement peut couvrir plusieurs factures) ;
+3. saisie de la **date de paiement**, du **code opération** (RS1 → RS11), du
+   **taux RS** (pré-rempli à titre indicatif, modifiable), de l'**assiette**
+   (montant HT ou TTC y compris TVA) et des options **CNPC / prise en charge**.
+
+Une **référence de paiement unique de 14 caractères** est générée
+automatiquement (format `PAY` + AAMMJJ + 5 caractères aléatoires, ex :
+`PAY251103X7K2A`) ; elle sert de `Ref_certif_chez_declarant` dans le fichier XML.
+
+Les factures réglées passent « Payée » (lignes non modifiables). Un paiement
+non déclaré peut être annulé : les factures repassent « En instance ».
 
 La RS est calculée par ligne en millimes (arrondi arithmétique) ;
 le timbre fiscal n'est pas soumis à RS.
@@ -35,10 +43,12 @@ Page « Déclaration RS » : choix du déclarant, de l'acte de dépôt
 (initiale / rectificative), de l'année et du mois de paiement. Le fichier XML
 `DeclarationsRS` généré contient :
 
-- un `Certificat` par facture payée (bénéficiaire, date de paiement, numéro),
-- une `Operation` par ligne de facture (HT, TVA, TTC, taux RS, montant RS, net servi),
-- les totaux par certificat (`TotalPayement`, TTC y compris timbre),
-- les certificats à annuler pour les déclarations rectificatives.
+- un `Certificat` par **paiement** (bénéficiaire, date de paiement,
+  référence de paiement sur 14 caractères),
+- une `Operation` par ligne de chaque facture réglée (HT, TVA, TTC, taux RS,
+  montant RS, net servi),
+- les totaux par certificat (`TotalPayement`, TTC y compris timbres),
+- les paiements à annuler pour les déclarations rectificatives.
 
 ## Lancement
 

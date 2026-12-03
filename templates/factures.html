@@ -15,7 +15,7 @@
     <thead>
       <tr><th>N°</th><th>Fournisseur</th><th>Déclarant</th><th>Date facture</th>
           <th class="num">Lignes</th><th class="num">Total HT</th><th class="num">Total TVA</th>
-          <th class="num">Timbre</th><th class="num">Total TTC</th><th>Statut</th><th></th></tr>
+          <th class="num">Timbre</th><th class="num">Total TTC</th><th>Paiement</th><th>Statut</th><th></th></tr>
     </thead>
     <tbody>
       {% for f in factures %}
@@ -29,6 +29,7 @@
         <td class="num">{{ fmt(f['totaux']['tva']) }}</td>
         <td class="num">{{ fmt(f['totaux']['timbre']) }}</td>
         <td class="num"><strong>{{ fmt(f['totaux']['ttc']) }}</strong></td>
+        <td>{% if f['paiement_ref'] %}<a href="{{ url_for('paiement_detail', p_id=f['paiement_id']) }}"><span class="code-chip">{{ f['paiement_ref'] }}</span></a>{% else %}<span class="muted">—</span>{% endif %}</td>
         <td><span class="badge {{ statut_badge[f['statut']] }}">{{ statut_labels[f['statut']] }}</span></td>
         <td>
           <div class="actions">

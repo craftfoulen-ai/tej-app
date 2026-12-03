@@ -4,15 +4,18 @@
 <div class="page-head">
   <div>
     <h1>Tableau de bord</h1>
-    <p>Factures fournisseurs, retenues à la source et télédéclaration (format TEJ v1.0).</p>
+    <p>Factures fournisseurs, paiements et télédéclaration des retenues à la source (format TEJ v1.0).</p>
   </div>
-  <a class="btn" href="{{ url_for('declaration') }}">📤 Générer une déclaration</a>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('paiement_nouvelle') }}">💳 Nouveau paiement</a>
+    <a class="btn" href="{{ url_for('declaration') }}">📤 Générer une déclaration</a>
+  </div>
 </div>
 
 <div class="stats">
   <div class="stat"><span class="stat-value">{{ stats.declarants }}</span><span class="stat-label">Déclarants</span></div>
   <div class="stat violet"><span class="stat-value">{{ stats.beneficiaires }}</span><span class="stat-label">Fournisseurs / bénéficiaires</span></div>
-  <div class="stat amber"><span class="stat-value">{{ stats.factures }}</span><span class="stat-label">Factures</span></div>
+  <div class="stat amber"><span class="stat-value">{{ stats.factures_en_instance }}</span><span class="stat-label">Factures en instance</span></div>
   <div class="stat green"><span class="stat-value">{{ fmt(stats.rs_mois) }} D</span><span class="stat-label">RS retenues ce mois</span></div>
 </div>
 
@@ -21,7 +24,8 @@
   {% if dernieres %}
   <table>
     <thead>
-      <tr><th>N°</th><th>Fournisseur</th><th>Date</th><th class="num">Total HT</th><th class="num">Total TTC</th><th class="num">RS</th><th>Statut</th><th></th></tr>
+      <tr><th>N°</th><th>Fournisseur</th><th>Date</th><th class="num">Total HT</th><th class="num">Total TTC</th>
+          <th>Paiement</th><th>Statut</th><th></th></tr>
     </thead>
     <tbody>
       {% for f in dernieres %}
@@ -31,7 +35,7 @@
         <td>{{ f['date_facture'] }}</td>
         <td class="num">{{ fmt(f['totaux']['ht']) }}</td>
         <td class="num">{{ fmt(f['totaux']['ttc']) }}</td>
-        <td class="num">{{ fmt(f['totaux']['rs']) }}</td>
+        <td>{% if f['paiement_ref'] %}<span class="code-chip">{{ f['paiement_ref'] }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
         <td><span class="badge {{ statut_badge[f['statut']] }}">{{ statut_labels[f['statut']] }}</span></td>
         <td><a class="btn btn-secondary btn-sm" href="{{ url_for('facture_detail', f_id=f['id']) }}">Ouvrir</a></td>
       </tr>

@@ -7,15 +7,17 @@
       <span class="badge {{ statut_badge[fac['statut']] }}" style="vertical-align:middle">{{ statut_labels[fac['statut']] }}</span>
     </h1>
     <p>Fournisseur : <strong>{{ fac['beneficiaire']['nom'] }}</strong> ({{ fac['beneficiaire']['identifiant'] }}) —
-       Date : {{ fac['date_facture'] }}</p>
+       Date : {{ fac['date_facture'] }}
+       {% if paiement %} — Payée via <a href="{{ url_for('paiement_detail', p_id=paiement['id']) }}"><span class="code-chip">{{ paiement['reference'] }}</span></a>{% endif %}</p>
   </div>
   <div class="actions">
     <a class="btn btn-secondary" href="{{ url_for('facture_list') }}">← Factures</a>
-    <a class="btn" href="{{ url_for('declaration') }}">📤 Déclaration</a>
+    <a class="btn" href="{{ url_for('paiement_nouvelle') }}">💳 Payer des factures</a>
   </div>
 </div>
 
 <div class="card">
+  {% if fac['statut'] == 'en_instance' %}
   <div class="section-title">➕ Ajouter une ligne</div>
   <form method="post" action="{{ url_for('ligne_add', f_id=fac['id']) }}">
     <div class="grid-form">
@@ -42,6 +44,9 @@
       <button class="btn" type="submit">Ajouter la ligne</button>
     </div>
   </form>
+  {% else %}
+  <p class="muted">Facture payée : les lignes ne sont plus modifiables. Pour la modifier, annulez d'abord le paiement {{ paiement['reference'] if paiement else '' }}.</p>
+  {% endif %}
 </div>
 
 <div class="card">
@@ -61,20 +66,14 @@
         <td class="num">{{ fmt(l['montant_tva']) }}</td>
         <td class="num">{{ fmt(l['montant_ttc']) }}</td>
         <td>
+          {% if fac['statut'] == 'en_instance' %}
           <form method="post" action="{{ url_for('ligne_delete', l_id=l['id']) }}" onsubmit="return confirm('Supprimer cette ligne ?')">
             <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
           </form>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}
-      <tr class="totals">
-        <td colspan="1"></td>
-        <td class="num">Total HT : {{ fmt(fac['totaux']['ht']) }}</td>
-        <td></td>
-        <td class="num">Total TVA : {{ fmt(fac['totaux']['tva']) }}</td>
-        <td class="num"></td>
-        <td></td>
-      </tr>
     </tbody>
   </table>
   {% else %}
@@ -87,71 +86,8 @@
       <tr><td>Total TVA</td><td class="num">{{ fmt(fac['totaux']['tva']) }} D</td></tr>
       <tr><td>Timbre fiscal</td><td class="num">{{ fmt(fac['totaux']['timbre']) }} D</td></tr>
       <tr class="totals"><td><strong>Total TTC</strong></td><td class="num"><strong>{{ fmt(fac['totaux']['ttc']) }} D</strong></td></tr>
-      {% if fac['statut'] == 'payee' %}
-      <tr><td>Retenue à la source ({{ fac['taux_rs'] }} %, assiette {{ fac['base_rs'] or 'HT' }})</td><td class="num">- {{ fmt(fac['totaux']['rs']) }} D</td></tr>
-      <tr><td><strong>Net servi</strong></td><td class="num"><strong>{{ fmt(fac['totaux']['net']) }} D</strong></td></tr>
-      {% endif %}
     </tbody>
   </table>
-</div>
-
-<div class="card">
-  {% if fac['statut'] == 'en_instance' %}
-  <div class="section-title">💳 Enregistrer le paiement et la retenue à la source</div>
-  <form method="post" action="{{ url_for('facture_payer', f_id=fac['id']) }}">
-    <div class="grid-form">
-      <div class="field">
-        <label>Date de paiement *</label>
-        <input type="date" name="date_paiement" required value="{{ today }}">
-      </div>
-      <div class="field full">
-        <label>Code opération (nature soumise à RS) *</label>
-        <select name="code_operation" id="code_operation" required>
-          {% for c in codes %}
-          <option value="{{ c['code'] }}" data-taux="{{ c['taux_indicatif'] }}">{{ c['code'] }} — {{ c['libelle'][:120] }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label>Taux RS (%) *</label>
-        <input type="number" step="0.01" min="0" max="100" name="taux_rs" id="taux_rs" required>
-        <span class="hint" id="taux_hint">Taux indicatif, modifiable.</span>
-      </div>
-      <div class="field">
-        <label>Assiette RS</label>
-        <select name="base_rs">
-          <option value="HT">Montant HT</option>
-          <option value="TTC">Montant TTC (y compris TVA)</option>
-        </select>
-      </div>
-      <div class="field">
-        <div class="checkbox"><input type="checkbox" name="cnpc" id="cnpc"> <label for="cnpc">CNPC (convention de non double imposition)</label></div>
-      </div>
-      <div class="field">
-        <div class="checkbox"><input type="checkbox" name="p_charge" id="p_charge"> <label for="p_charge">Prise en charge</label></div>
-      </div>
-    </div>
-    <div class="actions" style="margin-top:16px">
-      <button class="btn" type="submit">✓ Marquer comme payée</button>
-    </div>
-  </form>
-  {% else %}
-  <div class="section-title">💳 Paiement et retenue à la source</div>
-  <table style="max-width:720px">
-    <tbody>
-      <tr><td>Date de paiement</td><td><strong>{{ fac['date_paiement'] }}</strong></td></tr>
-      <tr><td>Code opération</td><td><span class="code-chip">{{ fac['code_operation'] }}</span> <span class="small muted">{{ op_libelle }}</span></td></tr>
-      <tr><td>Taux RS / assiette</td><td>{{ fac['taux_rs'] }} % sur le montant {{ fac['base_rs'] or 'HT' }}</td></tr>
-      <tr><td>Flags</td><td class="small muted">{% if fac['cnpc'] %}CNPC{% endif %}{% if fac['p_charge'] %} · Prise en charge{% endif %}{% if not fac['cnpc'] and not fac['p_charge'] %}—{% endif %}</td></tr>
-    </tbody>
-  </table>
-  <div class="actions" style="margin-top:16px">
-    <form method="post" action="{{ url_for('facture_en_instance', f_id=fac['id']) }}"
-          onsubmit="return confirm('Remettre en instance ? Le paiement et les paramètres RS seront effacés.')">
-      <button class="btn btn-secondary" type="submit">↩︎ Remettre en instance</button>
-    </form>
-  </div>
-  {% endif %}
 </div>
 
 <script>
@@ -172,12 +108,6 @@ function recalc() {
   document.getElementById("calc_tva").value = fmt3(tva / 1000);
   document.getElementById("calc_ttc").value = fmt3((ht + tva) / 1000);
 }
-
-const OPS = {{ codes | tojson }};
-document.getElementById("code_operation").addEventListener("change", function () {
-  const op = OPS.find(o => o.code === this.value);
-  if (op) document.getElementById("taux_rs").value = op.taux_indicatif;
-});
 recalc();
 </script>
 {% endblock %}
