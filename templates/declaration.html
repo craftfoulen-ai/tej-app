@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>Génération de la déclaration RS</h1>
-    <p>Construit le fichier <code class="inline">DeclarationsRS</code> conforme au XSD TEJDeclarationRS v1.0, à téléverser sur la plateforme de télédéclaration.</p>
+    <p>Construit le fichier <code class="inline">DeclarationsRS</code> conforme au XSD TEJDeclarationRS v1.0, à téléverser sur la plateforme de télédéclaration. Seules les factures <strong>payées</strong> dont le mois de paiement correspond à la période sont déclarées.</p>
   </div>
 </div>
 
@@ -42,12 +42,12 @@
       </div>
     </div>
     <div class="actions" style="margin-top:16px">
-      <button class="btn" type="submit">🔍 Rechercher les certificats</button>
+      <button class="btn" type="submit">🔍 Rechercher les factures payées</button>
     </div>
   </form>
 </div>
 
-{% if factures or annulables %}
+{% if factures or non_eligibles or annulables %}
 <form method="post">
   <input type="hidden" name="action" value="generate">
   <input type="hidden" name="declarant_id" value="{{ declarant_id or '' }}">
@@ -56,49 +56,65 @@
   <input type="hidden" name="acte_depot" value="{{ acte_depot }}">
 
   <div class="card">
-    <div class="section-title">➕ Certificats à ajouter (période {{ mois }}/{{ annee }})</div>
+    <div class="section-title">➕ Factures payées à déclarer (paiement en {{ mois }}/{{ annee }})</div>
     {% if factures %}
     <table>
       <thead>
-        <tr><th>Inclure</th><th>Référence</th><th>Bénéficiaire</th><th>Date paiement</th>
-            <th class="num">Lignes</th><th class="num">Montant HT</th><th class="num">Montant RS</th><th>Statut</th></tr>
+        <tr><th>Inclure</th><th>N°</th><th>Fournisseur</th><th>Date paiement</th>
+            <th class="num">Total HT</th><th class="num">Total TTC</th>
+            <th>Opération RS</th><th class="num">Montant RS</th></tr>
       </thead>
       <tbody>
         {% for f in factures %}
-        {% set full = facture_full(f['id']) %}
         <tr>
-          <td class="check-cell">
-            <input type="checkbox" name="ajouter" value="{{ f['id'] }}"
-                   {{ 'disabled' if not full['lignes'] }}>
-          </td>
-          <td><span class="code-chip">{{ f['reference'] }}</span></td>
-          <td>{{ f['beneficiaire'] }}</td>
+          <td class="check-cell"><input type="checkbox" name="ajouter" value="{{ f['id'] }}" checked></td>
+          <td><span class="code-chip">{{ f['numero'] }}</span></td>
+          <td>{{ f['beneficiaire']['nom'] }}</td>
           <td>{{ f['date_paiement'] }}</td>
-          <td class="num">{{ full['lignes']|length }}</td>
-          <td class="num">{{ fmt(full['totaux']['ht']) }}</td>
-          <td class="num"><strong>{{ fmt(full['totaux']['rs']) }}</strong></td>
-          <td><span class="badge {{ 'badge-ok' if f['statut'] == 'declare' else 'badge-warn' }}">{{ f['statut'] }}</span></td>
+          <td class="num">{{ fmt(f['totaux']['ht']) }}</td>
+          <td class="num">{{ fmt(f['totaux']['ttc']) }}</td>
+          <td><span class="code-chip">{{ f['code_operation'] }}</span> <span class="small muted">{{ f['taux_rs'] }} % / {{ f['base_rs'] or 'HT' }}</span></td>
+          <td class="num"><strong>{{ fmt(f['totaux']['rs']) }}</strong></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    <p class="hint">Les factures sans ligne d'opération ne peuvent pas être incluses. Après génération, les certificats passent au statut « declare ».</p>
+    <p class="hint">Après génération, les factures passent à l'état « declare » et ne seront plus proposées dans les prochaines déclarations initiales.</p>
     {% else %}
-    <p class="muted">Aucun certificat pour cette période.</p>
+    <p class="muted">Aucune facture payée éligible pour cette période.</p>
     {% endif %}
   </div>
 
+  {% if non_eligibles %}
+  <div class="card">
+    <div class="section-title">⏸️ Factures en instance de la période (non payées, non déclarables)</div>
+    <table>
+      <thead><tr><th>N°</th><th>Fournisseur</th><th>Date facture</th><th>Statut</th></tr></thead>
+      <tbody>
+        {% for f in non_eligibles %}
+        <tr>
+          <td><span class="code-chip">{{ f['numero'] }}</span></td>
+          <td>{{ f['fournisseur'] }}</td>
+          <td>{{ f['date_facture'] }}</td>
+          <td><span class="badge badge-warn">{{ statut_labels[f['statut']] }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
   {% if annulables %}
   <div class="card">
-    <div class="section-title">🗑️ Certificats à annuler (déjà déclarés)</div>
+    <div class="section-title">🗑️ Factures à annuler (déjà déclarées)</div>
     <table>
-      <thead><tr><th>Annuler</th><th>Référence</th><th>Bénéficiaire</th><th>Date paiement</th></tr></thead>
+      <thead><tr><th>Annuler</th><th>N°</th><th>Fournisseur</th><th>Date paiement</th></tr></thead>
       <tbody>
         {% for f in annulables %}
         <tr>
           <td class="check-cell"><input type="checkbox" name="annuler" value="{{ f['id'] }}"></td>
-          <td><span class="code-chip">{{ f['reference'] }}</span></td>
-          <td>{{ f['beneficiaire'] }}</td>
+          <td><span class="code-chip">{{ f['numero'] }}</span></td>
+          <td>{{ f['beneficiaire']['nom'] }}</td>
           <td>{{ f['date_paiement'] }}</td>
         </tr>
         {% endfor %}
