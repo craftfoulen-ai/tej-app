@@ -473,9 +473,11 @@ def paiement_full(p_id):
 def dashboard():
     mois_courant = date.today().strftime("%Y-%m")
     rs_mois = 0
-    for p in query("SELECT * FROM paiement WHERE strftime('%Y-%m', date_paiement) = ?",
+    for p in query("SELECT id FROM paiement WHERE strftime('%Y-%m', date_paiement) = ?",
                    (mois_courant,)):
-        rs_mois += paiement_totals(dict(p))["rs"]
+        pf = paiement_full(p["id"])
+        if pf:
+            rs_mois += pf["totaux"]["rs"]
     stats = {
         "declarants": query("SELECT COUNT(*) c FROM declarant", one=True)["c"],
         "beneficiaires": query("SELECT COUNT(*) c FROM beneficiaire", one=True)["c"],
