@@ -81,10 +81,22 @@
     return s || null;
   }
 
-  function formatValue(type, rawText) {
+  function ocrTaux(text, options) {
+    var m = (text || "").replace("%", " ").match(/\d+(?:[.,]\d+)?/);
+    if (!m) return null;
+    var v = parseFloat(m[0].replace(",", "."));
+    if (!isFinite(v)) return null;
+    var s = String(Math.round(v * 10) / 10).replace(".0", "");
+    if (options && options.indexOf(s) < 0) return null;
+    return s;
+  }
+
+  function formatValue(field, rawText) {
+    var type = field.type;
     if (type === "date") return ocrDate(rawText);
     if (type === "money") return ocrMoney(rawText);
     if (type === "identifiant") return ocrIdentifiant(rawText);
+    if (type === "taux") return ocrTaux(rawText, field.options);
     return ocrText(rawText);
   }
 
@@ -93,6 +105,7 @@
     if (!input || !value) return false;
     input.value = value;
     input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
     input.classList.add("ocr-filled");
     setTimeout(function () { input.classList.remove("ocr-filled"); }, 2500);
     return true;
@@ -213,7 +226,7 @@
         return w.recognize(canvas);
       }).then(function (res) {
         var f = fieldById(zone.field);
-        var value = formatValue(f.type, res.data.text);
+        var value = formatValue(f, res.data.text);
         var applied = apply !== false && value && fillInput(f, value);
         setStatus(applied
           ? "✓ " + f.label + " = " + value
