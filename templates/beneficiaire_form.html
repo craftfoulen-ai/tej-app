@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifier le bénéficiaire' if edit else 'Nouveau bénéficiaire' }} — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ '✏️ Modifier le bénéficiaire' if edit else '➕ Nouveau bénéficiaire' }}</h1>
+    <p>Les champs sont alignés sur le type <code class="inline">Beneficiaire</code> du XSD TEJ.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('beneficiaire_list') }}">← Retour</a>
+</div>
+
+{% set ocr_config = {
+  "fields": [
+    {"id": "nom", "label": "Nom / Raison sociale", "type": "text", "target": "nom"},
+    {"id": "identifiant", "label": "Identifiant (matricule, CIN…)", "type": "identifiant", "target": "identifiant"},
+    {"id": "adresse", "label": "Adresse", "type": "text", "target": "adresse"},
+    {"id": "activite", "label": "Activité", "type": "text", "target": "activite"},
+    {"id": "email", "label": "E-mail", "type": "text", "target": "email"},
+    {"id": "telephone", "label": "Téléphone", "type": "text", "target": "telephone"},
+    {"id": "date_naissance", "label": "Date de naissance", "type": "date", "target": "date_naissance"}
+  ]
+} %}
+{% include "_ocr.html" %}
+
+<div class="card">
+  <form method="post">
+    <div class="grid-form">
+      <div class="field">
+        <label>Type d'identifiant *</label>
+        <select name="type_identifiant" id="type_identifiant" onchange="syncType()">
+          {% for t, lbl in type_labels.items() %}
+          <option value="{{ t }}" {{ 'selected' if edit and edit['type_identifiant'] == t }}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Identifiant *</label>
+        <input name="identifiant" required value="{{ edit['identifiant'] if edit else '' }}" placeholder="1234567A / 01234567 / N° passeport…">
+      </div>
+      <div class="field" id="f-date-naiss">
+        <label>Date de naissance (CIN / passeport / carte séjour)</label>
+        <input type="date" name="date_naissance" value="{{ edit['date_naissance'] | date_fr if edit and edit['date_naissance'] else '' }}">
+      </div>
+      <div class="field" id="f-pays">
+        <label>Pays (passeport / carte séjour / autre)</label>
+        <select name="pays">
+          <option value="">—</option>
+          {% for p in pays %}
+          <option value="{{ p['code'] }}" {{ 'selected' if edit and edit['pays'] == p['code'] }}>{{ p['code'] }} — {{ p['libelle'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Catégorie *</label>
+        <select name="categorie">
+          <option value="PP" {{ 'selected' if edit and edit['categorie'] == 'PP' }}>PP — Personne physique</option>
+          <option value="PM" {{ 'selected' if edit and edit['categorie'] == 'PM' }}>PM — Personne morale</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Résident</label>
+        <div class="checkbox" style="padding-top:6px">
+          <input type="checkbox" name="resident" id="resident" {{ 'checked' if not edit or edit['resident'] }}>
+          <label for="resident" style="font-weight:500">Bénéficiaire résident</label>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Nom et prénom / Raison sociale *</label>
+        <input name="nom" required value="{{ edit['nom'] if edit else '' }}">
+      </div>
+      <div class="field full">
+        <label>Adresse *</label>
+        <input name="adresse" required value="{{ edit['adresse'] if edit else '' }}">
+      </div>
+      <div class="field full">
+        <label>Activité</label>
+        <input name="activite" value="{{ edit['activite'] if edit else '' }}">
+      </div>
+      <div class="field">
+        <label>E-mail *</label>
+        <input type="email" name="email" required value="{{ edit['email'] if edit else '' }}">
+      </div>
+      <div class="field">
+        <label>Téléphone *</label>
+        <input name="telephone" required value="{{ edit['telephone'] if edit else '' }}">
+      </div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" type="submit">{{ 'Enregistrer' if edit else 'Ajouter le bénéficiaire' }}</button>
+      <a class="btn btn-secondary" href="{{ url_for('beneficiaire_list') }}">Annuler</a>
+    </div>
+  </form>
+</div>
+
+<script>
+function syncType() {
+  var t = document.getElementById("type_identifiant").value;
+  var dn = document.getElementById("f-date-naiss");
+  var pays = document.getElementById("f-pays");
+  if (dn) dn.style.display = (t === "2" || t === "3" || t === "4") ? "" : "none";
+  if (pays) pays.style.display = (t === "3" || t === "4" || t === "5") ? "" : "none";
+}
+syncType();
+</script>
+{% endblock %}

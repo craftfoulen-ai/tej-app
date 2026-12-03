@@ -565,50 +565,65 @@ def declarant_delete(d_id):
 @app.route("/beneficiaires")
 def beneficiaire_list():
     benefs = query("SELECT * FROM beneficiaire ORDER BY nom")
-    edit = None
-    if request.args.get("edit"):
-        edit = query("SELECT * FROM beneficiaire WHERE id = ?", (request.args["edit"],), one=True)
-    return render_template("beneficiaires.html", benefs=benefs, edit=edit,
+    return render_template("beneficiaires.html", benefs=benefs,
+                           type_labels=TYPE_IDENTIFIANT_LABELS)
+
+
+def beneficiaire_form(edit):
+    if request.method == "POST":
+        data = {
+            "type_identifiant": int(request.form["type_identifiant"]),
+            "identifiant": request.form["identifiant"].strip().upper(),
+            "date_naissance": request.form.get("date_naissance") or None,
+            "pays": request.form.get("pays") or None,
+            "resident": 1 if request.form.get("resident") else 0,
+            "categorie": request.form["categorie"],
+            "nom": request.form["nom"].strip(),
+            "adresse": request.form["adresse"].strip(),
+            "activite": request.form.get("activite", "").strip(),
+            "email": request.form["email"].strip(),
+            "telephone": request.form["telephone"].strip(),
+        }
+        if data["date_naissance"]:
+            data["date_naissance"] = datetime.strptime(data["date_naissance"], "%Y-%m-%d").strftime("%d/%m/%Y")
+        errors = validate_beneficiaire(data)
+        if errors:
+            for err in errors:
+                flash(err, "error")
+            merged = dict(edit) if edit else {}
+            merged.update(data)
+            return render_template("beneficiaire_form.html", edit=merged,
+                                   pays=PAYS, type_labels=TYPE_IDENTIFIANT_LABELS)
+        db = get_db()
+        vals = (data["type_identifiant"], data["identifiant"], data["date_naissance"], data["pays"],
+                data["resident"], data["categorie"], data["nom"], data["adresse"], data["activite"],
+                data["email"], data["telephone"])
+        if edit:
+            db.execute("UPDATE beneficiaire SET type_identifiant=?, identifiant=?, date_naissance=?, pays=?, resident=?, "
+                       "categorie=?, nom=?, adresse=?, activite=?, email=?, telephone=? WHERE id=?",
+                       vals + (edit["id"],))
+            flash("Bénéficiaire mis à jour.", "success")
+        else:
+            db.execute("INSERT INTO beneficiaire (type_identifiant, identifiant, date_naissance, pays, resident, categorie, "
+                       "nom, adresse, activite, email, telephone) VALUES (?,?,?,?,?,?,?,?,?,?,?)", vals)
+            flash("Bénéficiaire ajouté.", "success")
+        db.commit()
+        return redirect(url_for("beneficiaire_list"))
+    return render_template("beneficiaire_form.html", edit=edit,
                            pays=PAYS, type_labels=TYPE_IDENTIFIANT_LABELS)
 
 
-@app.route("/beneficiaires/save", methods=["POST"])
-def beneficiaire_save():
-    data = {
-        "type_identifiant": int(request.form["type_identifiant"]),
-        "identifiant": request.form["identifiant"].strip().upper(),
-        "date_naissance": request.form.get("date_naissance") or None,
-        "pays": request.form.get("pays") or None,
-        "resident": 1 if request.form.get("resident") else 0,
-        "categorie": request.form["categorie"],
-        "nom": request.form["nom"].strip(),
-        "adresse": request.form["adresse"].strip(),
-        "activite": request.form.get("activite", "").strip(),
-        "email": request.form["email"].strip(),
-        "telephone": request.form["telephone"].strip(),
-    }
-    if data["date_naissance"]:
-        data["date_naissance"] = datetime.strptime(data["date_naissance"], "%Y-%m-%d").strftime("%d/%m/%Y")
-    errors = validate_beneficiaire(data)
-    if errors:
-        for err in errors:
-            flash(err, "error")
-        return redirect(url_for("beneficiaire_list"))
-    db = get_db()
-    vals = (data["type_identifiant"], data["identifiant"], data["date_naissance"], data["pays"],
-            data["resident"], data["categorie"], data["nom"], data["adresse"], data["activite"],
-            data["email"], data["telephone"])
-    if request.form.get("id"):
-        db.execute("UPDATE beneficiaire SET type_identifiant=?, identifiant=?, date_naissance=?, pays=?, resident=?, "
-                   "categorie=?, nom=?, adresse=?, activite=?, email=?, telephone=? WHERE id=?",
-                   vals + (request.form["id"],))
-        flash("Bénéficiaire mis à jour.", "success")
-    else:
-        db.execute("INSERT INTO beneficiaire (type_identifiant, identifiant, date_naissance, pays, resident, categorie, "
-                   "nom, adresse, activite, email, telephone) VALUES (?,?,?,?,?,?,?,?,?,?,?)", vals)
-        flash("Bénéficiaire ajouté.", "success")
-    db.commit()
-    return redirect(url_for("beneficiaire_list"))
+@app.route("/beneficiaires/new", methods=["GET", "POST"])
+def beneficiaire_new():
+    return beneficiaire_form(None)
+
+
+@app.route("/beneficiaires/<int:b_id>/edit", methods=["GET", "POST"])
+def beneficiaire_edit(b_id):
+    edit = query("SELECT * FROM beneficiaire WHERE id=?", (b_id,), one=True)
+    if edit is None:
+        abort(404)
+    return beneficiaire_form(edit)
 
 
 @app.route("/beneficiaires/delete/<int:b_id>", methods=["POST"])
