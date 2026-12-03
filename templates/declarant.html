@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Déclarant — Télédéclaration RS{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -63,9 +64,9 @@
           <td><span class="badge badge-info">{{ d['categorie'] }}</span></td>
           <td>
             <div class="actions">
-              <a class="btn btn-secondary btn-sm" href="{{ url_for('declarant_list', edit=d['id']) }}">Modifier</a>
+              <a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('declarant_list', edit=d['id']) }}" title="Modifier" aria-label="Modifier le déclarant {{ d['raison_sociale'] }}">{{ icons.modifier() }}</a>
               <form method="post" action="{{ url_for('declarant_delete', d_id=d['id']) }}" onsubmit="return confirm('Supprimer ce déclarant ?')">
-                <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+                <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer le déclarant {{ d['raison_sociale'] }}">{{ icons.supprimer() }}</button>
               </form>
             </div>
           </td>

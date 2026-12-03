@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Facture {{ fac['numero'] }} — Télédéclaration RS{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -68,7 +69,7 @@
         <td>
           {% if fac['statut'] == 'en_instance' %}
           <form method="post" action="{{ url_for('ligne_delete', l_id=l['id']) }}" onsubmit="return confirm('Supprimer cette ligne ?')">
-            <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+            <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer la ligne">{{ icons.supprimer() }}</button>
           </form>
           {% endif %}
         </td>

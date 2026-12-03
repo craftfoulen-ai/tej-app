@@ -123,7 +123,10 @@ input:focus, select:focus, textarea:focus {
 .btn-secondary { background: #e2e8f0; color: var(--text); }
 .btn-danger { background: #fee2e2; color: var(--err); }
 .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 7px; }
-.actions { display: flex; gap: 8px; }
+.btn-icon { padding: 6px 8px; line-height: 0; }
+.btn-icon svg { display: block; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.actions form { margin: 0; }
 
 /* ---- Flash ---- */
 .flashes { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }

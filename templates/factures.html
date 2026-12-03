@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Factures — Télédéclaration RS{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -33,9 +34,9 @@
         <td><span class="badge {{ statut_badge[f['statut']] }}">{{ statut_labels[f['statut']] }}</span></td>
         <td>
           <div class="actions">
-            <a class="btn btn-secondary btn-sm" href="{{ url_for('facture_detail', f_id=f['id']) }}">Ouvrir</a>
+            <a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('facture_detail', f_id=f['id']) }}" title="Ouvrir" aria-label="Ouvrir la facture {{ f['numero'] }}">{{ icons.ouvrir() }}</a>
             <form method="post" action="{{ url_for('facture_delete', f_id=f['id']) }}" onsubmit="return confirm('Supprimer la facture et ses lignes ?')">
-              <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+              <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer la facture {{ f['numero'] }}">{{ icons.supprimer() }}</button>
             </form>
           </div>
         </td>
