@@ -702,11 +702,34 @@ def facture_detail(f_id):
     op_libelle = ""
     if paiement:
         op_libelle = OPS_BY_CODE.get(paiement["code_operation"], {}).get("libelle", "")
+    benefs = query("SELECT * FROM beneficiaire ORDER BY nom")
     return render_template("facture_detail.html", fac=fac, paiement=paiement,
-                           op_libelle=op_libelle,
+                           op_libelle=op_libelle, benefs=benefs,
                            taux_tva=TAUX_TVA,
                            fmt=fmt_dinars, today=date.today().isoformat(),
                            statut_badge=STATUT_BADGE, statut_labels=STATUT_LABELS)
+
+
+@app.route("/factures/<int:f_id>/fournisseur", methods=["POST"])
+def facture_fournisseur(f_id):
+    fac = query("SELECT * FROM facture WHERE id=?", (f_id,), one=True)
+    if fac is None:
+        abort(404)
+    if fac["statut"] != "en_instance":
+        flash("Impossible de modifier le fournisseur : la facture est payée.", "error")
+        return redirect(url_for("facture_detail", f_id=f_id))
+    b_id = request.form.get("beneficiaire_id")
+    benef = query("SELECT * FROM beneficiaire WHERE id=?", (b_id,), one=True)
+    if benef is None:
+        flash("Sélectionnez un fournisseur valide.", "error")
+        return redirect(url_for("facture_detail", f_id=f_id))
+    if str(benef["id"]) == str(fac["beneficiaire_id"]):
+        return redirect(url_for("facture_detail", f_id=f_id))
+    db = get_db()
+    db.execute("UPDATE facture SET beneficiaire_id=? WHERE id=?", (benef["id"], f_id))
+    db.commit()
+    flash(f"Fournisseur de la facture {fac['numero']} modifié : {benef['nom']}.", "success")
+    return redirect(url_for("facture_detail", f_id=f_id))
 
 
 @app.route("/factures/<int:f_id>/delete", methods=["POST"])

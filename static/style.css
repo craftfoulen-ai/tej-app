@@ -164,3 +164,5 @@ code.inline { font-family: ui-monospace, Consolas, monospace; background: #f1f5f
 .ocr-results-table { margin-top: 12px; }
 .ocr-results-table td { padding: 6px 10px; border-bottom: 1px solid #eef2f7; }
 input.ocr-filled, select.ocr-filled { outline: 2px solid #16a34a; }
+.inline-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
+.inline-form select { max-width: 340px; }

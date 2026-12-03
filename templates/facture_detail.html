@@ -7,9 +7,23 @@
     <h1>Facture <span class="code-chip">{{ fac['numero'] }}</span>
       <span class="badge {{ statut_badge[fac['statut']] }}" style="vertical-align:middle">{{ statut_labels[fac['statut']] }}</span>
     </h1>
-    <p>Fournisseur : <strong>{{ fac['beneficiaire']['nom'] }}</strong> ({{ fac['beneficiaire']['identifiant'] }}) —
-       Date : {{ fac['date_facture'] }}
-       {% if paiement %} — Payée via <a href="{{ url_for('paiement_detail', p_id=paiement['id']) }}"><span class="code-chip">{{ paiement['reference'] }}</span></a>{% endif %}</p>
+    {% if fac['statut'] == 'en_instance' and benefs|length > 1 %}
+    <form method="post" action="{{ url_for('facture_fournisseur', f_id=fac['id']) }}" class="inline-form">
+      Fournisseur :
+      <select name="beneficiaire_id">
+        {% for b in benefs %}
+        <option value="{{ b['id'] }}" {{ 'selected' if b['id'] == fac['beneficiaire']['id'] }}>{{ b['nom'] }} ({{ b['identifiant'] }})</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-secondary btn-sm" type="submit" title="Modifier le fournisseur">{{ icons.modifier() }}</button>
+    </form>
+    {% else %}
+    <p>Fournisseur : <strong>{{ fac['beneficiaire']['nom'] }}</strong> ({{ fac['beneficiaire']['identifiant'] }})</p>
+    {% endif %}
+    <p>
+      Date : {{ fac['date_facture'] }}
+      {% if paiement %} — Payée via <a href="{{ url_for('paiement_detail', p_id=paiement['id']) }}"><span class="code-chip">{{ paiement['reference'] }}</span></a>{% endif %}
+    </p>
   </div>
   <div class="actions">
     <a class="btn btn-secondary" href="{{ url_for('facture_list') }}">← Factures</a>
