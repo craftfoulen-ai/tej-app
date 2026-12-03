@@ -9,6 +9,19 @@
   </div>
 </div>
 
+{% set ocr_config = {
+  "fields": [
+    {"id": "nom", "label": "Nom / Raison sociale", "type": "text", "target": "nom"},
+    {"id": "identifiant", "label": "Identifiant (matricule, CIN…)", "type": "identifiant", "target": "identifiant"},
+    {"id": "adresse", "label": "Adresse", "type": "text", "target": "adresse"},
+    {"id": "activite", "label": "Activité", "type": "text", "target": "activite"},
+    {"id": "email", "label": "E-mail", "type": "text", "target": "email"},
+    {"id": "telephone", "label": "Téléphone", "type": "text", "target": "telephone"},
+    {"id": "date_naissance", "label": "Date de naissance", "type": "date", "target": "date_naissance"}
+  ]
+} %}
+{% include "_ocr.html" %}
+
 <div class="card">
   <div class="section-title">{{ '✏️ Modifier le bénéficiaire' if edit else '➕ Nouveau bénéficiaire' }}</div>
   <form method="post" action="{{ url_for('beneficiaire_save') }}">

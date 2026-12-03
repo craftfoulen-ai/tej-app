@@ -9,6 +9,15 @@
   <a class="btn btn-secondary" href="{{ url_for('facture_list') }}">← Retour</a>
 </div>
 
+{% set ocr_config = {
+  "fields": [
+    {"id": "numero", "label": "Numéro de facture", "type": "identifiant", "target": "numero"},
+    {"id": "date_facture", "label": "Date de facture", "type": "date", "target": "date_facture"},
+    {"id": "timbre", "label": "Timbre fiscal (dinars)", "type": "money", "target": "timbre"}
+  ]
+} %}
+{% include "_ocr.html" %}
+
 <div class="card">
   <form method="post">
     <div class="grid-form">

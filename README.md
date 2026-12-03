@@ -59,6 +59,22 @@ python app.py
 
 Puis ouvrir http://127.0.0.1:5000
 
+## Import PDF par OCR (zones)
+
+Les formulaires « Bénéficiaires » et « Nouvelle facture » incluent un panneau
+« Importer depuis un PDF (OCR par zones) » :
+
+1. Choisir un fichier PDF (les pages se feuilletent avec ‹ / ›, zoom +/−) ;
+2. Dessiner une zone à la souris sur la page, l'associer à un champ
+   (nom, identifiant, adresse… / numéro, date, timbre…) : la valeur reconnue
+   remplit automatiquement le champ du formulaire ;
+3. « Scanner toutes les pages » parcourt toutes les feuilles du PDF avec les
+   zones définies et propose, page par page, toutes les valeurs reconnues.
+
+L'OCR s'exécute intégralement dans le navigateur (pdf.js + Tesseract.js
+chargés depuis un CDN : une connexion internet est requise à l'utilisation).
+Aucun document n'est envoyé au serveur.
+
 ## Données de référence
 
 Extraites des schémas officiels fournis (voir `scripts/extract_data.py`) :
