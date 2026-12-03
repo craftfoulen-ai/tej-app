@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% import "_icons.html" as icons %}
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -17,12 +18,13 @@
         </div>
       </div>
       <nav>
-        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">▤ Tableau de bord</a>
-        <a href="{{ url_for('declarant_list') }}" class="{{ 'active' if request.endpoint == 'declarant_list' }}">👤 Déclarant</a>
-        <a href="{{ url_for('beneficiaire_list') }}" class="{{ 'active' if request.endpoint == 'beneficiaire_list' }}">👥 Bénéficiaires</a>
-        <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">🧾 Factures</a>
-        <a href="{{ url_for('paiement_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('paiement') }}">💳 Paiement</a>
-        <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">📤 Déclaration RS</a>
+        <div class="nav-label">Menu</div>
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ icons.nav_dashboard() }} Tableau de bord</a>
+        <a href="{{ url_for('declarant_list') }}" class="{{ 'active' if request.endpoint == 'declarant_list' }}">{{ icons.nav_personne() }} Déclarant</a>
+        <a href="{{ url_for('beneficiaire_list') }}" class="{{ 'active' if request.endpoint == 'beneficiaire_list' }}">{{ icons.nav_groupe() }} Bénéficiaires</a>
+        <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">{{ icons.nav_facture() }} Factures</a>
+        <a href="{{ url_for('paiement_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('paiement') }}">{{ icons.nav_paiement() }} Paiement</a>
+        <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">{{ icons.nav_declaration() }} Déclaration RS</a>
       </nav>
       <div class="sidebar-footer">Conforme XSD TEJDeclarationRS 1.0<br>Montants en millimes</div>
     </aside>
