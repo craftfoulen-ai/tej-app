@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Déclarant — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Déclarant</h1>
+    <p>Identifié par un matricule fiscal (7 chiffres + lettre), conformément au XSD TEJDeclarationRS.</p>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="section-title">{{ '✏️ Modifier le déclarant' if edit else '➕ Nouveau déclarant' }}</div>
+    <form method="post" action="{{ url_for('declarant_save') }}">
+      <input type="hidden" name="id" value="{{ edit['id'] if edit else '' }}">
+      <div class="grid-form">
+        <div class="field">
+          <label>Matricule fiscal *</label>
+          <input name="matricule_fiscal" placeholder="1234567A" required
+                 value="{{ edit['matricule_fiscal'] if edit else '' }}" pattern="\d{7}[A-Z]" title="7 chiffres + lettre">
+        </div>
+        <div class="field">
+          <label>Catégorie contribuable *</label>
+          <select name="categorie">
+            <option value="PM" {{ 'selected' if edit and edit['categorie'] == 'PM' }}>PM — Personne morale</option>
+            <option value="PP" {{ 'selected' if edit and edit['categorie'] == 'PP' }}>PP — Personne physique patentée</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Raison sociale / Nom *</label>
+          <input name="raison_sociale" required value="{{ edit['raison_sociale'] if edit else '' }}">
+        </div>
+        <div class="field full">
+          <label>Adresse *</label>
+          <input name="adresse" required value="{{ edit['adresse'] if edit else '' }}">
+        </div>
+        <div class="field">
+          <label>E-mail *</label>
+          <input type="email" name="email" required value="{{ edit['email'] if edit else '' }}">
+        </div>
+        <div class="field">
+          <label>Téléphone *</label>
+          <input name="telephone" required value="{{ edit['telephone'] if edit else '' }}">
+        </div>
+      </div>
+      <div class="actions" style="margin-top:16px">
+        <button class="btn" type="submit">{{ 'Enregistrer' if edit else 'Ajouter' }}</button>
+        {% if edit %}<a class="btn btn-secondary" href="{{ url_for('declarant_list') }}">Annuler</a>{% endif %}
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="section-title">📋 Déclarants enregistrés</div>
+    {% if declarants %}
+    <table>
+      <thead><tr><th>Matricule</th><th>Raison sociale</th><th>Catégorie</th><th></th></tr></thead>
+      <tbody>
+        {% for d in declarants %}
+        <tr>
+          <td><span class="code-chip">{{ d['matricule_fiscal'] }}</span></td>
+          <td>{{ d['raison_sociale'] }}</td>
+          <td><span class="badge badge-info">{{ d['categorie'] }}</span></td>
+          <td>
+            <div class="actions">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('declarant_list', edit=d['id']) }}">Modifier</a>
+              <form method="post" action="{{ url_for('declarant_delete', d_id=d['id']) }}" onsubmit="return confirm('Supprimer ce déclarant ?')">
+                <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Aucun déclarant enregistré.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

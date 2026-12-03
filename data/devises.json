@@ -1,0 +1,718 @@
+[
+  {
+    "code": "AED",
+    "libelle": "UAE Dirham: UNITED ARAB EMIRATES"
+  },
+  {
+    "code": "AFN",
+    "libelle": "Afghani: AFGHANISTAN"
+  },
+  {
+    "code": "ALL",
+    "libelle": "Lek: ALBANIA"
+  },
+  {
+    "code": "AMD",
+    "libelle": "Armenian Dram: ARMENIA"
+  },
+  {
+    "code": "ANG",
+    "libelle": "Netherlands Antillean Guilder: CURACAO; SINT MAARTEN (DUTCH PART)"
+  },
+  {
+    "code": "AOA",
+    "libelle": "Kwanza: ANGOLA"
+  },
+  {
+    "code": "ARS",
+    "libelle": "Argentine Peso: ARGENTINA"
+  },
+  {
+    "code": "AUD",
+    "libelle": "Australian Dollar: AUSTRALIA; CHRISTMAS ISLAND; COCOS (KEELING) ISLANDS; HEARD ISLAND AND McDONALD ISLANDS; KIRIBATI; NAURU; NORFOLK ISLAND; TUVALU"
+  },
+  {
+    "code": "AWG",
+    "libelle": "Aruban Florin: ARUBA"
+  },
+  {
+    "code": "AZN",
+    "libelle": "Azerbaijanian Manat: AZERBAIJAN"
+  },
+  {
+    "code": "BAM",
+    "libelle": "Convertible Mark: BOSNIA AND HERZEGOVINA"
+  },
+  {
+    "code": "BBD",
+    "libelle": "Barbados Dollar: BARBADOS"
+  },
+  {
+    "code": "BDT",
+    "libelle": "Taka: BANGLADESH"
+  },
+  {
+    "code": "BGN",
+    "libelle": "Bulgarian Lev: BULGARIA"
+  },
+  {
+    "code": "BHD",
+    "libelle": "Bahraini Dinar: BAHRAIN"
+  },
+  {
+    "code": "BIF",
+    "libelle": "Burundi Franc: BURUNDI"
+  },
+  {
+    "code": "BMD",
+    "libelle": "Bermudian Dollar: BERMUDA"
+  },
+  {
+    "code": "BND",
+    "libelle": "Brunei Dollar: BRUNEI DARUSSALAM"
+  },
+  {
+    "code": "BOB",
+    "libelle": "Boliviano: BOLIVIA, PLURINATIONAL STATE OF"
+  },
+  {
+    "code": "BOV",
+    "libelle": "Mvdol: BOLIVIA, PLURINATIONAL STATE OF"
+  },
+  {
+    "code": "BRL",
+    "libelle": "Brazilian Real: BRAZIL"
+  },
+  {
+    "code": "BSD",
+    "libelle": "Bahamian Dollar: BAHAMAS"
+  },
+  {
+    "code": "BTN",
+    "libelle": "Ngultrum: BHUTAN"
+  },
+  {
+    "code": "BWP",
+    "libelle": "Pula: BOTSWANA"
+  },
+  {
+    "code": "BYR",
+    "libelle": "Belarussian Ruble: BELARUS"
+  },
+  {
+    "code": "BZD",
+    "libelle": "Belize Dollar: BELIZE"
+  },
+  {
+    "code": "CAD",
+    "libelle": "Canadian Dollar: CANADA"
+  },
+  {
+    "code": "CDF",
+    "libelle": "Congolese Franc: CONGO, THE DEMOCRATIC REPUBLIC OF"
+  },
+  {
+    "code": "CHE",
+    "libelle": "WIR Euro: SWITZERLAND"
+  },
+  {
+    "code": "CHF",
+    "libelle": "Swiss Franc: LIECHTENSTEIN; SWITZERLAND"
+  },
+  {
+    "code": "CHW",
+    "libelle": "WIR Franc: SWITZERLAND"
+  },
+  {
+    "code": "CLF",
+    "libelle": "Unidades de fomento: CHILE"
+  },
+  {
+    "code": "CLP",
+    "libelle": "Chilean Peso: CHILE"
+  },
+  {
+    "code": "CNY",
+    "libelle": "Yuan Renminbi: CHINA"
+  },
+  {
+    "code": "COP",
+    "libelle": "Colombian Peso: COLOMBIA"
+  },
+  {
+    "code": "COU",
+    "libelle": "Unidad de Valor Real: COLOMBIA"
+  },
+  {
+    "code": "CRC",
+    "libelle": "Costa Rican Colon: COSTA RICA"
+  },
+  {
+    "code": "CUC",
+    "libelle": "Peso Convertible: CUBA"
+  },
+  {
+    "code": "CUP",
+    "libelle": "Cuban Peso: CUBA"
+  },
+  {
+    "code": "CVE",
+    "libelle": "Cape Verde Escudo: CAPE VERDE"
+  },
+  {
+    "code": "CZK",
+    "libelle": "Czech Koruna: CZECH REPUBLIC"
+  },
+  {
+    "code": "DJF",
+    "libelle": "Djibouti Franc: DJIBOUTI"
+  },
+  {
+    "code": "DKK",
+    "libelle": "Danish Krone: DENMARK; FAROE ISLANDS; GREENLAND"
+  },
+  {
+    "code": "DOP",
+    "libelle": "Dominican Peso: DOMINICAN REPUBLIC"
+  },
+  {
+    "code": "DZD",
+    "libelle": "Algerian Dinar: ALGERIA"
+  },
+  {
+    "code": "EGP",
+    "libelle": "Egyptian Pound: EGYPT"
+  },
+  {
+    "code": "ERN",
+    "libelle": "Nakfa: ERITREA"
+  },
+  {
+    "code": "ETB",
+    "libelle": "Ethiopian Birr: ETHIOPIA"
+  },
+  {
+    "code": "EUR",
+    "libelle": "Euro: ALAND ISLANDS; ANDORRA; AUSTRIA; BELGIUM; CYPRUS; ESTONIA; EUROPEAN UNION; FINLAND; FRANCE; FRENCH GUIANA; FRENCH SOUTHERN TERRITORIES; GERMANY; GREECE; GUADELOUPE; HOLY SEE (VATICAN CITY STATE); IRELAND; ITALY; LUXEMBOURG; MALTA; MARTINIQUE; MAYOTTE; MONACO; MONTENEGRO; NETHERLANDS; PORTUGAL; REUNION; SAINT BARTHELEMY; SAINT MARTIN (FRENCH PART); SAINT PIERRE AND MIQUELON; SAN MARINO; SLOVAKIA; SLOVENIA; SPAIN; Vatican City State (HOLY SEE)"
+  },
+  {
+    "code": "FJD",
+    "libelle": "Fiji Dollar: FIJI"
+  },
+  {
+    "code": "FKP",
+    "libelle": "Falkland Islands Pound: FALKLAND ISLANDS (MALVINAS)"
+  },
+  {
+    "code": "GBP",
+    "libelle": "Pound Sterling: GUERNSEY; ISLE OF MAN; JERSEY; UNITED KINGDOM"
+  },
+  {
+    "code": "GEL",
+    "libelle": "Lari: GEORGIA"
+  },
+  {
+    "code": "GHS",
+    "libelle": "Ghana Cedi: GHANA"
+  },
+  {
+    "code": "GIP",
+    "libelle": "Gibraltar Pound: GIBRALTAR"
+  },
+  {
+    "code": "GMD",
+    "libelle": "Dalasi: GAMBIA"
+  },
+  {
+    "code": "GNF",
+    "libelle": "Guinea Franc: GUINEA"
+  },
+  {
+    "code": "GTQ",
+    "libelle": "Quetzal: GUATEMALA"
+  },
+  {
+    "code": "GYD",
+    "libelle": "Guyana Dollar: GUYANA"
+  },
+  {
+    "code": "HKD",
+    "libelle": "Hong Kong Dollar: HONG KONG"
+  },
+  {
+    "code": "HNL",
+    "libelle": "Lempira: HONDURAS"
+  },
+  {
+    "code": "HRK",
+    "libelle": "Croatian Kuna: CROATIA"
+  },
+  {
+    "code": "HTG",
+    "libelle": "Gourde: HAITI"
+  },
+  {
+    "code": "HUF",
+    "libelle": "Forint: HUNGARY"
+  },
+  {
+    "code": "IDR",
+    "libelle": "Rupiah: INDONESIA"
+  },
+  {
+    "code": "INR",
+    "libelle": "Indian Rupee: BHUTAN; INDIA"
+  },
+  {
+    "code": "IQD",
+    "libelle": "Iraqi Dinar: IRAQ"
+  },
+  {
+    "code": "IRR",
+    "libelle": "Iranian Rial: IRAN, ISLAMIC REPUBLIC OF"
+  },
+  {
+    "code": "ISK",
+    "libelle": "Iceland Krona: ICELAND"
+  },
+  {
+    "code": "JMD",
+    "libelle": "Jamaican Dollar: JAMAICA"
+  },
+  {
+    "code": "JOD",
+    "libelle": "Jordanian Dinar: JORDAN"
+  },
+  {
+    "code": "JPY",
+    "libelle": "Yen: JAPAN"
+  },
+  {
+    "code": "KES",
+    "libelle": "Kenyan Shilling: KENYA"
+  },
+  {
+    "code": "KGS",
+    "libelle": "Som: KYRGYZSTAN"
+  },
+  {
+    "code": "KHR",
+    "libelle": "Riel: CAMBODIA"
+  },
+  {
+    "code": "KMF",
+    "libelle": "Comoro Franc: COMOROS"
+  },
+  {
+    "code": "KPW",
+    "libelle": "North Korean Won: KOREA, DEMOCRATIC PEOPLE'S REPUBLIC OF"
+  },
+  {
+    "code": "KRW",
+    "libelle": "Won: KOREA, REPUBLIC OF"
+  },
+  {
+    "code": "KWD",
+    "libelle": "Kuwaiti Dinar: KUWAIT"
+  },
+  {
+    "code": "KYD",
+    "libelle": "Cayman Islands Dollar: CAYMAN ISLANDS"
+  },
+  {
+    "code": "KZT",
+    "libelle": "Tenge: KAZAKHSTAN"
+  },
+  {
+    "code": "LAK",
+    "libelle": "Kip: LAO PEOPLE'S DEMOCRATIC REPUBLIC"
+  },
+  {
+    "code": "LBP",
+    "libelle": "Lebanese Pound: LEBANON"
+  },
+  {
+    "code": "LKR",
+    "libelle": "Sri Lanka Rupee: SRI LANKA"
+  },
+  {
+    "code": "LRD",
+    "libelle": "Liberian Dollar: LIBERIA"
+  },
+  {
+    "code": "LSL",
+    "libelle": "Loti: LESOTHO"
+  },
+  {
+    "code": "LTL",
+    "libelle": "Lithuanian Litas: LITHUANIA"
+  },
+  {
+    "code": "LVL",
+    "libelle": "Latvian Lats: LATVIA"
+  },
+  {
+    "code": "LYD",
+    "libelle": "Libyan Dinar: LIBYA"
+  },
+  {
+    "code": "MAD",
+    "libelle": "Moroccan Dirham: MOROCCO; WESTERN SAHARA"
+  },
+  {
+    "code": "MDL",
+    "libelle": "Moldovan Leu: MOLDOVA, REPUBLIC OF"
+  },
+  {
+    "code": "MGA",
+    "libelle": "Malagasy Ariary: MADAGASCAR"
+  },
+  {
+    "code": "MKD",
+    "libelle": "Denar: MACEDONIA, THE FORMER YUGOSLAV REPUBLIC OF"
+  },
+  {
+    "code": "MMK",
+    "libelle": "Kyat: MYANMAR"
+  },
+  {
+    "code": "MNT",
+    "libelle": "Tugrik: MONGOLIA"
+  },
+  {
+    "code": "MOP",
+    "libelle": "Pataca: MACAO"
+  },
+  {
+    "code": "MRO",
+    "libelle": "Ouguiya: MAURITANIA"
+  },
+  {
+    "code": "MUR",
+    "libelle": "Mauritius Rupee: MAURITIUS"
+  },
+  {
+    "code": "MVR",
+    "libelle": "Rufiyaa: MALDIVES"
+  },
+  {
+    "code": "MWK",
+    "libelle": "Kwacha: MALAWI"
+  },
+  {
+    "code": "MXN",
+    "libelle": "Mexican Peso: MEXICO"
+  },
+  {
+    "code": "MXV",
+    "libelle": "Mexican Unidad de Inversion (UDI): MEXICO"
+  },
+  {
+    "code": "MYR",
+    "libelle": "Malaysian Ringgit: MALAYSIA"
+  },
+  {
+    "code": "MZN",
+    "libelle": "Mozambique Metical: MOZAMBIQUE"
+  },
+  {
+    "code": "NAD",
+    "libelle": "Namibia Dollar: NAMIBIA"
+  },
+  {
+    "code": "NGN",
+    "libelle": "Naira: NIGERIA"
+  },
+  {
+    "code": "NIO",
+    "libelle": "Cordoba Oro: NICARAGUA"
+  },
+  {
+    "code": "NOK",
+    "libelle": "Norwegian Krone: BOUVET ISLAND; NORWAY; SVALBARD AND JAN MAYEN"
+  },
+  {
+    "code": "NPR",
+    "libelle": "Nepalese Rupee: NEPAL"
+  },
+  {
+    "code": "NZD",
+    "libelle": "New Zealand Dollar: COOK ISLANDS; NEW ZEALAND; NIUE; PITCAIRN; TOKELAU"
+  },
+  {
+    "code": "OMR",
+    "libelle": "Rial Omani: OMAN"
+  },
+  {
+    "code": "PAB",
+    "libelle": "Balboa: PANAMA"
+  },
+  {
+    "code": "PEN",
+    "libelle": "Nuevo Sol: PERU"
+  },
+  {
+    "code": "PGK",
+    "libelle": "Kina: PAPUA NEW GUINEA"
+  },
+  {
+    "code": "PHP",
+    "libelle": "Philippine Peso: PHILIPPINES"
+  },
+  {
+    "code": "PKR",
+    "libelle": "Pakistan Rupee: PAKISTAN"
+  },
+  {
+    "code": "PLN",
+    "libelle": "Zloty: POLAND"
+  },
+  {
+    "code": "PYG",
+    "libelle": "Guarani: PARAGUAY"
+  },
+  {
+    "code": "QAR",
+    "libelle": "Qatari Rial: QATAR"
+  },
+  {
+    "code": "RON",
+    "libelle": "New Romanian Leu: ROMANIA"
+  },
+  {
+    "code": "RSD",
+    "libelle": "Serbian Dinar: SERBIA"
+  },
+  {
+    "code": "RUB",
+    "libelle": "Russian Ruble: RUSSIAN FEDERATION"
+  },
+  {
+    "code": "RWF",
+    "libelle": "Rwanda Franc: RWANDA"
+  },
+  {
+    "code": "SAR",
+    "libelle": "Saudi Riyal: SAUDI ARABIA"
+  },
+  {
+    "code": "SBD",
+    "libelle": "Solomon Islands Dollar: SOLOMON ISLANDS"
+  },
+  {
+    "code": "SCR",
+    "libelle": "Seychelles Rupee: SEYCHELLES"
+  },
+  {
+    "code": "SDG",
+    "libelle": "Sudanese Pound: SUDAN"
+  },
+  {
+    "code": "SEK",
+    "libelle": "Swedish Krona: SWEDEN"
+  },
+  {
+    "code": "SGD",
+    "libelle": "Singapore Dollar: SINGAPORE"
+  },
+  {
+    "code": "SHP",
+    "libelle": "Saint Helena Pound: SAINT HELENA, ASCENSION AND TRISTAN DA CUNHA"
+  },
+  {
+    "code": "SLL",
+    "libelle": "Leone: SIERRA LEONE"
+  },
+  {
+    "code": "SOS",
+    "libelle": "Somali Shilling: SOMALIA"
+  },
+  {
+    "code": "SRD",
+    "libelle": "Surinam Dollar: SURINAME"
+  },
+  {
+    "code": "SSP",
+    "libelle": "South Sudanese Pound: SOUTH SUDAN"
+  },
+  {
+    "code": "STD",
+    "libelle": "Dobra: SAO TOME AND PRINCIPE"
+  },
+  {
+    "code": "SVC",
+    "libelle": "El Salvador Colon: EL SALVADOR"
+  },
+  {
+    "code": "SYP",
+    "libelle": "Syrian Pound: SYRIAN ARAB REPUBLIC"
+  },
+  {
+    "code": "SZL",
+    "libelle": "Lilangeni: SWAZILAND"
+  },
+  {
+    "code": "THB",
+    "libelle": "Baht: THAILAND"
+  },
+  {
+    "code": "TJS",
+    "libelle": "Somoni: TAJIKISTAN"
+  },
+  {
+    "code": "TMT",
+    "libelle": "Turkmenistan New Manat: TURKMENISTAN"
+  },
+  {
+    "code": "TOP",
+    "libelle": "Pa'anga: TONGA"
+  },
+  {
+    "code": "TRY",
+    "libelle": "Turkish Lira: TURKEY"
+  },
+  {
+    "code": "TTD",
+    "libelle": "Trinidad and Tobago Dollar: TRINIDAD AND TOBAGO"
+  },
+  {
+    "code": "TWD",
+    "libelle": "New Taiwan Dollar: TAIWAN"
+  },
+  {
+    "code": "TZS",
+    "libelle": "Tanzanian Shilling: TANZANIA, UNITED REPUBLIC OF"
+  },
+  {
+    "code": "UAH",
+    "libelle": "Hryvnia: UKRAINE"
+  },
+  {
+    "code": "UGX",
+    "libelle": "Uganda Shilling: UGANDA"
+  },
+  {
+    "code": "USD",
+    "libelle": "US Dollar: AMERICAN SAMOA; BONAIRE; SINT EUSTATIUS AND SABA; BRITISH INDIAN OCEAN TERRITORY; ECUADOR; EL SALVADOR; GUAM; HAITI; MARSHALL ISLANDS; MICRONESIA, FEDERATED STATES OF; NORTHERN MARIANA ISLANDS; PALAU; PANAMA; PUERTO RICO; TIMOR-LESTE; TURKS AND CAICOS ISLANDS, UNITED STATES; UNITED STATES MINOR OUTLYING ISLANDS; VIRGIN ISLANDS (BRITISH); VIRGIN ISLANDS (US)"
+  },
+  {
+    "code": "USN",
+    "libelle": "US Dollar (Next day): UNITED STATES"
+  },
+  {
+    "code": "USS",
+    "libelle": "US Dollar (Same day): UNITED STATES"
+  },
+  {
+    "code": "UYI",
+    "libelle": "Uruguay Peso en Unidades Indexadas (URUIURUI): URUGUAY"
+  },
+  {
+    "code": "UYU",
+    "libelle": "Peso Uruguayo: URUGUAY"
+  },
+  {
+    "code": "UZS",
+    "libelle": "Uzbekistan Sum: UZBEKISTAN"
+  },
+  {
+    "code": "VEF",
+    "libelle": "Bolivar: VENEZUELA, BOLIVARIAN REPUBLIC OF"
+  },
+  {
+    "code": "VND",
+    "libelle": "Dong: VIET NAM"
+  },
+  {
+    "code": "VUV",
+    "libelle": "Vatu: VANUATU"
+  },
+  {
+    "code": "WST",
+    "libelle": "Tala: SAMOA"
+  },
+  {
+    "code": "XAF",
+    "libelle": "CFA Franc BEAC: CAMEROON; CENTRAL AFRICAN REPUBLIC; CHAD; CONGO; EQUATORIAL GUINEA; GABON"
+  },
+  {
+    "code": "XAG",
+    "libelle": "Silver: ZZ11_Silver"
+  },
+  {
+    "code": "XAU",
+    "libelle": "Gold: ZZ08_Gold"
+  },
+  {
+    "code": "XBA",
+    "libelle": "Bond Markets Unit European Composite Unit (EURCO): ZZ01_Bond Markets Unit European_EURCO"
+  },
+  {
+    "code": "XBB",
+    "libelle": "Bond Markets Unit European Monetary Unit (E.M.U.-6): ZZ02_Bond Markets Unit European_EMU-6"
+  },
+  {
+    "code": "XBC",
+    "libelle": "Bond Markets Unit European Unit of Account 9 (E.U.A.-9): ZZ03_Bond Markets Unit European_EUA-9"
+  },
+  {
+    "code": "XBD",
+    "libelle": "Bond Markets Unit European Unit of Account 17 (E.U.A.-17): ZZ04_Bond Markets Unit European_EUA-17"
+  },
+  {
+    "code": "XCD",
+    "libelle": "East Caribbean Dollar: ANGUILLA; ANTIGUA AND BARBUDA; DOMINICA; GRENADA; MONTSERRAT; SAINT KITTS AND NEVIS; SAINT LUCIA; SAINT VINCENT AND THE GRENADINES"
+  },
+  {
+    "code": "XDR",
+    "libelle": "SDR (Special Drawing Right): INTERNATIONAL MONETARY FUND (IMF)"
+  },
+  {
+    "code": "XFU",
+    "libelle": "UIC-Franc: ZZ05_UIC-Franc"
+  },
+  {
+    "code": "XOF",
+    "libelle": "CFA Franc BCEAO: BENIN; BURKINA FASO; COTE D'IVOIRE; GUINEA-BISSAU; MALI; NIGER; SENEGAL; TOGO"
+  },
+  {
+    "code": "XPD",
+    "libelle": "Palladium: ZZ09_Palladium"
+  },
+  {
+    "code": "XPF",
+    "libelle": "CFP Franc: FRENCH POLYNESIA; NEW CALEDONIA; WALLIS AND FUTUNA"
+  },
+  {
+    "code": "XPT",
+    "libelle": "Platinum: ZZ10_Platinum"
+  },
+  {
+    "code": "XSU",
+    "libelle": "Sucre: SISTEMA UNITARIO DE COMPENSACION REGIONAL DE PAGOS \"SUCRE\""
+  },
+  {
+    "code": "XUA",
+    "libelle": "ADB Unit of Account: MEMBER COUNTRIES OF THE AFRICAN DEVELOPMENT BANK GROUP"
+  },
+  {
+    "code": "XXX",
+    "libelle": "The codes assigned for transactions where no currency is involved: ZZ07_No_Currency"
+  },
+  {
+    "code": "YER",
+    "libelle": "Yemeni Rial: YEMEN"
+  },
+  {
+    "code": "ZAR",
+    "libelle": "Rand: LESOTHO; NAMIBIA; SOUTH AFRICA"
+  },
+  {
+    "code": "ZMW",
+    "libelle": "Zambian Kwacha: ZAMBIA"
+  },
+  {
+    "code": "ZWL",
+    "libelle": "Zimbabwe Dollar: ZIMBABWE"
+  }
+]

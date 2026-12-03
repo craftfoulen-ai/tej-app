@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Suivi des retenues à la source et génération de la télédéclaration (format TEJ v1.0).</p>
+  </div>
+  <a class="btn" href="{{ url_for('declaration') }}">📤 Générer une déclaration</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-value">{{ stats.declarants }}</span><span class="stat-label">Déclarants</span></div>
+  <div class="stat violet"><span class="stat-value">{{ stats.beneficiaires }}</span><span class="stat-label">Bénéficiaires</span></div>
+  <div class="stat amber"><span class="stat-value">{{ stats.factures }}</span><span class="stat-label">Factures / certificats</span></div>
+  <div class="stat green"><span class="stat-value">{{ fmt(stats.rs_mois) }} D</span><span class="stat-label">RS retenues ce mois</span></div>
+</div>
+
+<div class="card">
+  <div class="section-title">🧾 Dernières factures</div>
+  {% if dernieres %}
+  <table>
+    <thead>
+      <tr><th>Référence</th><th>Bénéficiaire</th><th>Déclarant</th><th>Date paiement</th><th class="num">Montant RS</th><th>Statut</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for f in dernieres %}
+      <tr>
+        <td><span class="code-chip">{{ f['reference'] }}</span></td>
+        <td>{{ f['beneficiaire'] }}</td>
+        <td class="muted">{{ f['declarant'] }}</td>
+        <td>{{ f['date_paiement'] }}</td>
+        <td class="num">{{ fmt(f['total_rs']) }} D</td>
+        <td><span class="badge {{ statut_badge[f['statut']] }}">{{ f['statut'] }}</span></td>
+        <td><a class="btn btn-secondary btn-sm" href="{{ url_for('facture_detail', f_id=f['id']) }}">Ouvrir</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucune facture. <a href="{{ url_for('facture_new') }}">Créer la première facture</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

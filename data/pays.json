@@ -1,0 +1,990 @@
+[
+  {
+    "code": "AF",
+    "libelle": "AFGHANTAN"
+  },
+  {
+    "code": "AX",
+    "libelle": "ALAND ISLANDS"
+  },
+  {
+    "code": "AL",
+    "libelle": "ALBANIA"
+  },
+  {
+    "code": "DZ",
+    "libelle": "ALGERIA"
+  },
+  {
+    "code": "AS",
+    "libelle": "AMERICAN SAMOA"
+  },
+  {
+    "code": "AD",
+    "libelle": "ANDORRA"
+  },
+  {
+    "code": "AO",
+    "libelle": "ANGOLA"
+  },
+  {
+    "code": "AI",
+    "libelle": "ANGUILLA"
+  },
+  {
+    "code": "AQ",
+    "libelle": "ANTARCTICA"
+  },
+  {
+    "code": "AG",
+    "libelle": "ANTIGUA AND BARBUDA"
+  },
+  {
+    "code": "AR",
+    "libelle": "ARGENTINA"
+  },
+  {
+    "code": "AM",
+    "libelle": "ARMENIA"
+  },
+  {
+    "code": "AW",
+    "libelle": "ARUBA"
+  },
+  {
+    "code": "AU",
+    "libelle": "AUSTRALIA"
+  },
+  {
+    "code": "AT",
+    "libelle": "AUSTRIA"
+  },
+  {
+    "code": "AZ",
+    "libelle": "AZERBAIJAN"
+  },
+  {
+    "code": "BS",
+    "libelle": "BAHAMAS"
+  },
+  {
+    "code": "BH",
+    "libelle": "BAHRAIN"
+  },
+  {
+    "code": "BD",
+    "libelle": "BANGLADESH"
+  },
+  {
+    "code": "BB",
+    "libelle": "BARBADOS"
+  },
+  {
+    "code": "BY",
+    "libelle": "BELARUS"
+  },
+  {
+    "code": "BE",
+    "libelle": "BELGIUM"
+  },
+  {
+    "code": "BZ",
+    "libelle": "BELIZE"
+  },
+  {
+    "code": "BJ",
+    "libelle": "BENIN"
+  },
+  {
+    "code": "BM",
+    "libelle": "BERMUDA"
+  },
+  {
+    "code": "BT",
+    "libelle": "BHUTAN"
+  },
+  {
+    "code": "BO",
+    "libelle": "BOLIVIA, PLURINATIONAL STATE OF"
+  },
+  {
+    "code": "BQ",
+    "libelle": "BONAIRE, SINT EUSTATIUS AND SABA"
+  },
+  {
+    "code": "BA",
+    "libelle": "BOSNIA AND HERZEGOVINA"
+  },
+  {
+    "code": "BW",
+    "libelle": "BOTSWANA"
+  },
+  {
+    "code": "BV",
+    "libelle": "BOUVET ISLAND"
+  },
+  {
+    "code": "BR",
+    "libelle": "BRAZIL"
+  },
+  {
+    "code": "IO",
+    "libelle": "BRITISH INDIAN OCEAN TERRITORY"
+  },
+  {
+    "code": "BN",
+    "libelle": "BRUNEI DARUSSALAM"
+  },
+  {
+    "code": "BG",
+    "libelle": "BULGARIA"
+  },
+  {
+    "code": "BF",
+    "libelle": "BURKINA FASO"
+  },
+  {
+    "code": "BI",
+    "libelle": "BURUNDI"
+  },
+  {
+    "code": "KH",
+    "libelle": "CAMBODIA"
+  },
+  {
+    "code": "CM",
+    "libelle": "CAMEROON"
+  },
+  {
+    "code": "CA",
+    "libelle": "CANADA"
+  },
+  {
+    "code": "CV",
+    "libelle": "CAPE VERDE"
+  },
+  {
+    "code": "KY",
+    "libelle": "CAYMAN ISLANDS"
+  },
+  {
+    "code": "CF",
+    "libelle": "CENTRAL AFRICAN REPUBLIC"
+  },
+  {
+    "code": "TD",
+    "libelle": "CHAD"
+  },
+  {
+    "code": "CL",
+    "libelle": "CHILE"
+  },
+  {
+    "code": "CN",
+    "libelle": "CHINA"
+  },
+  {
+    "code": "CX",
+    "libelle": "CHRISTMAS ISLAND"
+  },
+  {
+    "code": "CC",
+    "libelle": "COCOS (KEELING) ISLANDS"
+  },
+  {
+    "code": "CO",
+    "libelle": "COLOMBIA"
+  },
+  {
+    "code": "KM",
+    "libelle": "COMOROS"
+  },
+  {
+    "code": "CG",
+    "libelle": "CONGO"
+  },
+  {
+    "code": "CD",
+    "libelle": "CONGO, THE DEMOCRATIC REPUBLIC OF THE"
+  },
+  {
+    "code": "CK",
+    "libelle": "COOK ISLANDS"
+  },
+  {
+    "code": "CR",
+    "libelle": "COSTA RICA"
+  },
+  {
+    "code": "CI",
+    "libelle": "COTE D'IVOIRE"
+  },
+  {
+    "code": "HR",
+    "libelle": "CROATIA"
+  },
+  {
+    "code": "CU",
+    "libelle": "CUBA"
+  },
+  {
+    "code": "CW",
+    "libelle": "CURACAO"
+  },
+  {
+    "code": "CY",
+    "libelle": "CYPRUS"
+  },
+  {
+    "code": "CZ",
+    "libelle": "CZECH REPUBLIC"
+  },
+  {
+    "code": "DK",
+    "libelle": "DENMARK"
+  },
+  {
+    "code": "DJ",
+    "libelle": "DJIBOUTI"
+  },
+  {
+    "code": "DM",
+    "libelle": "DOMINICA"
+  },
+  {
+    "code": "DO",
+    "libelle": "DOMINICAN REPUBLIC"
+  },
+  {
+    "code": "EC",
+    "libelle": "ECUADOR"
+  },
+  {
+    "code": "EG",
+    "libelle": "EGYPT"
+  },
+  {
+    "code": "SV",
+    "libelle": "EL SALVADOR"
+  },
+  {
+    "code": "GQ",
+    "libelle": "EQUATORIAL GUINEA"
+  },
+  {
+    "code": "ER",
+    "libelle": "ERITREA"
+  },
+  {
+    "code": "EE",
+    "libelle": "ESTONIA"
+  },
+  {
+    "code": "ET",
+    "libelle": "ETHIOPIA"
+  },
+  {
+    "code": "FK",
+    "libelle": "FALKLAND ISLANDS (MALVINAS)"
+  },
+  {
+    "code": "FO",
+    "libelle": "FAROE ISLANDS"
+  },
+  {
+    "code": "FJ",
+    "libelle": "FIJI"
+  },
+  {
+    "code": "FI",
+    "libelle": "FINLAND"
+  },
+  {
+    "code": "FR",
+    "libelle": "FRANCE"
+  },
+  {
+    "code": "GF",
+    "libelle": "FRENCH GUIANA"
+  },
+  {
+    "code": "PF",
+    "libelle": "FRENCH POLYNESIA"
+  },
+  {
+    "code": "TF",
+    "libelle": "FRENCH SOUTHERN TERRITORIES"
+  },
+  {
+    "code": "GA",
+    "libelle": "GABON"
+  },
+  {
+    "code": "GM",
+    "libelle": "GAMBIA"
+  },
+  {
+    "code": "GE",
+    "libelle": "GEORGIA"
+  },
+  {
+    "code": "DE",
+    "libelle": "GERMANY"
+  },
+  {
+    "code": "GH",
+    "libelle": "GHANA"
+  },
+  {
+    "code": "GI",
+    "libelle": "GIBRALTAR"
+  },
+  {
+    "code": "GR",
+    "libelle": "GREECE"
+  },
+  {
+    "code": "GL",
+    "libelle": "GREENLAND"
+  },
+  {
+    "code": "GD",
+    "libelle": "GRENADA"
+  },
+  {
+    "code": "GP",
+    "libelle": "GUADELOUPE"
+  },
+  {
+    "code": "GU",
+    "libelle": "GUAM"
+  },
+  {
+    "code": "GT",
+    "libelle": "GUATEMALA"
+  },
+  {
+    "code": "GG",
+    "libelle": "GUERNSEY"
+  },
+  {
+    "code": "GN",
+    "libelle": "GUINEA"
+  },
+  {
+    "code": "GW",
+    "libelle": "GUINEA-BISSAU"
+  },
+  {
+    "code": "GY",
+    "libelle": "GUYANA"
+  },
+  {
+    "code": "HT",
+    "libelle": "HAITI"
+  },
+  {
+    "code": "HM",
+    "libelle": "HEARD ISLAND AND MCDONALD ISLANDS"
+  },
+  {
+    "code": "VA",
+    "libelle": "HOLY SEE (VATICAN CITY STATE)"
+  },
+  {
+    "code": "HN",
+    "libelle": "HONDURAS"
+  },
+  {
+    "code": "HK",
+    "libelle": "HONG KONG"
+  },
+  {
+    "code": "HU",
+    "libelle": "HUNGARY"
+  },
+  {
+    "code": "IS",
+    "libelle": "ICELAND"
+  },
+  {
+    "code": "IN",
+    "libelle": "INDIA"
+  },
+  {
+    "code": "ID",
+    "libelle": "INDONESIA"
+  },
+  {
+    "code": "IR",
+    "libelle": "IRAN, ISLAMIC REPUBLIC OF"
+  },
+  {
+    "code": "IQ",
+    "libelle": "IRAQ"
+  },
+  {
+    "code": "IE",
+    "libelle": "IRELAND"
+  },
+  {
+    "code": "IM",
+    "libelle": "ISLE OF MAN"
+  },
+  {
+    "code": "IT",
+    "libelle": "ITALY"
+  },
+  {
+    "code": "JM",
+    "libelle": "JAMAICA"
+  },
+  {
+    "code": "JP",
+    "libelle": "JAPAN"
+  },
+  {
+    "code": "JE",
+    "libelle": "JERSEY"
+  },
+  {
+    "code": "JO",
+    "libelle": "JORDAN"
+  },
+  {
+    "code": "KZ",
+    "libelle": "KAZAKHSTAN"
+  },
+  {
+    "code": "KE",
+    "libelle": "KENYA"
+  },
+  {
+    "code": "KI",
+    "libelle": "KIRIBATI"
+  },
+  {
+    "code": "KP",
+    "libelle": "KOREA, DEMOCRATIC PEOPLE'S REPUBLIC OF"
+  },
+  {
+    "code": "KR",
+    "libelle": "KOREA, REPUBLIC OF"
+  },
+  {
+    "code": "KW",
+    "libelle": "KUWAIT"
+  },
+  {
+    "code": "KG",
+    "libelle": "KYRGYZSTAN"
+  },
+  {
+    "code": "LA",
+    "libelle": "LAO PEOPLE'S DEMOCRATIC REPUBLIC"
+  },
+  {
+    "code": "LV",
+    "libelle": "LATVIA"
+  },
+  {
+    "code": "LB",
+    "libelle": "LEBANON"
+  },
+  {
+    "code": "LS",
+    "libelle": "LESOTHO"
+  },
+  {
+    "code": "LR",
+    "libelle": "LIBERIA"
+  },
+  {
+    "code": "LY",
+    "libelle": "LIBYA"
+  },
+  {
+    "code": "LI",
+    "libelle": "LIECHTENSTEIN"
+  },
+  {
+    "code": "LT",
+    "libelle": "LITHUANIA"
+  },
+  {
+    "code": "LU",
+    "libelle": "LUXEMBOURG"
+  },
+  {
+    "code": "MO",
+    "libelle": "MACAO"
+  },
+  {
+    "code": "MK",
+    "libelle": "MACEDONIA, THE FORMER YUGOSLAV REPUBLIC OF"
+  },
+  {
+    "code": "MG",
+    "libelle": "MADAGASCAR"
+  },
+  {
+    "code": "MW",
+    "libelle": "MALAWI"
+  },
+  {
+    "code": "MY",
+    "libelle": "MALAYSIA"
+  },
+  {
+    "code": "MV",
+    "libelle": "MALDIVES"
+  },
+  {
+    "code": "ML",
+    "libelle": "MALI"
+  },
+  {
+    "code": "MT",
+    "libelle": "MALTA"
+  },
+  {
+    "code": "MH",
+    "libelle": "MARSHALL ISLANDS"
+  },
+  {
+    "code": "MQ",
+    "libelle": "MARTINIQUE"
+  },
+  {
+    "code": "MR",
+    "libelle": "MAURITANIA"
+  },
+  {
+    "code": "MU",
+    "libelle": "MAURITIUS"
+  },
+  {
+    "code": "YT",
+    "libelle": "MAYOTTE"
+  },
+  {
+    "code": "MX",
+    "libelle": "MEXICO"
+  },
+  {
+    "code": "FM",
+    "libelle": "MICRONESIA, FEDERATED STATES OF"
+  },
+  {
+    "code": "MD",
+    "libelle": "MOLDOVA, REPUBLIC OF"
+  },
+  {
+    "code": "MC",
+    "libelle": "MONACO"
+  },
+  {
+    "code": "MN",
+    "libelle": "MONGOLIA"
+  },
+  {
+    "code": "ME",
+    "libelle": "MONTENEGRO"
+  },
+  {
+    "code": "MS",
+    "libelle": "MONTSERRAT"
+  },
+  {
+    "code": "MA",
+    "libelle": "MOROCCO"
+  },
+  {
+    "code": "MZ",
+    "libelle": "MOZAMBIQUE"
+  },
+  {
+    "code": "MM",
+    "libelle": "MYANMAR"
+  },
+  {
+    "code": "NA",
+    "libelle": "NAMIBIA"
+  },
+  {
+    "code": "NR",
+    "libelle": "NAURU"
+  },
+  {
+    "code": "NP",
+    "libelle": "NEPAL"
+  },
+  {
+    "code": "NL",
+    "libelle": "NETHERLANDS"
+  },
+  {
+    "code": "NC",
+    "libelle": "NEW CALEDONIA"
+  },
+  {
+    "code": "NZ",
+    "libelle": "NEW ZEALAND"
+  },
+  {
+    "code": "NI",
+    "libelle": "NICARAGUA"
+  },
+  {
+    "code": "NE",
+    "libelle": "NIGER"
+  },
+  {
+    "code": "NG",
+    "libelle": "NIGERIA"
+  },
+  {
+    "code": "NU",
+    "libelle": "NIUE"
+  },
+  {
+    "code": "NF",
+    "libelle": "NORFOLK ISLAND"
+  },
+  {
+    "code": "MP",
+    "libelle": "NORTHERN MARIANA ISLANDS"
+  },
+  {
+    "code": "NO",
+    "libelle": "NORWAY"
+  },
+  {
+    "code": "OM",
+    "libelle": "OMAN"
+  },
+  {
+    "code": "PK",
+    "libelle": "PAKISTAN"
+  },
+  {
+    "code": "PW",
+    "libelle": "PALAU"
+  },
+  {
+    "code": "PS",
+    "libelle": "PALESTINE, STATE OF"
+  },
+  {
+    "code": "PA",
+    "libelle": "PANAMA"
+  },
+  {
+    "code": "PG",
+    "libelle": "PAPUA NEW GUINEA"
+  },
+  {
+    "code": "PY",
+    "libelle": "PARAGUAY"
+  },
+  {
+    "code": "PE",
+    "libelle": "PERU"
+  },
+  {
+    "code": "PH",
+    "libelle": "PHILIPPINES"
+  },
+  {
+    "code": "PN",
+    "libelle": "PITCAIRN"
+  },
+  {
+    "code": "PL",
+    "libelle": "POLAND"
+  },
+  {
+    "code": "PT",
+    "libelle": "PORTUGAL"
+  },
+  {
+    "code": "PR",
+    "libelle": "PUERTO RICO"
+  },
+  {
+    "code": "QA",
+    "libelle": "QATAR"
+  },
+  {
+    "code": "RE",
+    "libelle": "REUNION"
+  },
+  {
+    "code": "RO",
+    "libelle": "ROMANIA"
+  },
+  {
+    "code": "RU",
+    "libelle": "RUSSIAN FEDERATION"
+  },
+  {
+    "code": "RW",
+    "libelle": "RWANDA"
+  },
+  {
+    "code": "BL",
+    "libelle": "SAINT BARTHELEMY"
+  },
+  {
+    "code": "SH",
+    "libelle": "SAINT HELENA, ASCENSION AND TRISTAN DA CUNHA"
+  },
+  {
+    "code": "KN",
+    "libelle": "SAINT KITTS AND NEVIS"
+  },
+  {
+    "code": "LC",
+    "libelle": "SAINT LUCIA"
+  },
+  {
+    "code": "MF",
+    "libelle": "SAINT MARTIN (FRENCH PART)"
+  },
+  {
+    "code": "PM",
+    "libelle": "SAINT PIERRE AND MIQUELON"
+  },
+  {
+    "code": "VC",
+    "libelle": "SAINT VINCENT AND THE GRENADINES"
+  },
+  {
+    "code": "WS",
+    "libelle": "SAMOA"
+  },
+  {
+    "code": "SM",
+    "libelle": "SAN MARINO"
+  },
+  {
+    "code": "ST",
+    "libelle": "SAO TOME AND PRINCIPE"
+  },
+  {
+    "code": "SA",
+    "libelle": "SAUDI ARABIA"
+  },
+  {
+    "code": "SN",
+    "libelle": "SENEGAL"
+  },
+  {
+    "code": "RS",
+    "libelle": "SERBIA"
+  },
+  {
+    "code": "SC",
+    "libelle": "SEYCHELLES"
+  },
+  {
+    "code": "SL",
+    "libelle": "SIERRA LEONE"
+  },
+  {
+    "code": "SG",
+    "libelle": "SINGAPORE"
+  },
+  {
+    "code": "SX",
+    "libelle": "SINT MAARTEN (DUTCH PART)"
+  },
+  {
+    "code": "SK",
+    "libelle": "SLOVAKIA"
+  },
+  {
+    "code": "SI",
+    "libelle": "SLOVENIA"
+  },
+  {
+    "code": "SB",
+    "libelle": "SOLOMON ISLANDS"
+  },
+  {
+    "code": "SO",
+    "libelle": "SOMALIA"
+  },
+  {
+    "code": "ZA",
+    "libelle": "SOUTH AFRICA"
+  },
+  {
+    "code": "GS",
+    "libelle": "SOUTH GEORGIA AND THE SOUTH SANDWICH ISLANDS"
+  },
+  {
+    "code": "SS",
+    "libelle": "SOUTH SUDAN"
+  },
+  {
+    "code": "ES",
+    "libelle": "SPAIN"
+  },
+  {
+    "code": "LK",
+    "libelle": "SRI LANKA"
+  },
+  {
+    "code": "SD",
+    "libelle": "SUDAN"
+  },
+  {
+    "code": "SR",
+    "libelle": "SURINAME"
+  },
+  {
+    "code": "SJ",
+    "libelle": "SVALBARD AND JAN MAYEN"
+  },
+  {
+    "code": "SZ",
+    "libelle": "SWAZILAND"
+  },
+  {
+    "code": "SE",
+    "libelle": "SWEDEN"
+  },
+  {
+    "code": "CH",
+    "libelle": "SWITZERLAND"
+  },
+  {
+    "code": "SY",
+    "libelle": "SYRIAN ARAB REPUBLIC"
+  },
+  {
+    "code": "TW",
+    "libelle": "TAIWAN"
+  },
+  {
+    "code": "TJ",
+    "libelle": "TAJIKISTAN"
+  },
+  {
+    "code": "TZ",
+    "libelle": "TANZANIA, UNITED REPUBLIC OF"
+  },
+  {
+    "code": "TH",
+    "libelle": "THAILAND"
+  },
+  {
+    "code": "TL",
+    "libelle": "TIMOR-LESTE"
+  },
+  {
+    "code": "TG",
+    "libelle": "TOGO"
+  },
+  {
+    "code": "TK",
+    "libelle": "TOKELAU"
+  },
+  {
+    "code": "TO",
+    "libelle": "TONGA"
+  },
+  {
+    "code": "TT",
+    "libelle": "TRINIDAD AND TOBAGO"
+  },
+  {
+    "code": "TR",
+    "libelle": "TURKEY"
+  },
+  {
+    "code": "TM",
+    "libelle": "TURKMENISTAN"
+  },
+  {
+    "code": "TC",
+    "libelle": "TURKS AND CAICOS ISLANDS"
+  },
+  {
+    "code": "TV",
+    "libelle": "TUVALU"
+  },
+  {
+    "code": "UG",
+    "libelle": "UGANDA"
+  },
+  {
+    "code": "UA",
+    "libelle": "UKRAINE"
+  },
+  {
+    "code": "AE",
+    "libelle": "UNITED ARAB EMIRATES"
+  },
+  {
+    "code": "GB",
+    "libelle": "UNITED KINGDOM"
+  },
+  {
+    "code": "US",
+    "libelle": "UNITED STATES"
+  },
+  {
+    "code": "UM",
+    "libelle": "UNITED STATES MINOR OUTLYING ISLANDS"
+  },
+  {
+    "code": "UY",
+    "libelle": "URUGUAY"
+  },
+  {
+    "code": "UZ",
+    "libelle": "UZBEKISTAN"
+  },
+  {
+    "code": "VU",
+    "libelle": "VANUATU"
+  },
+  {
+    "code": "VE",
+    "libelle": "VENEZUELA, BOLIVARIAN REPUBLIC OF"
+  },
+  {
+    "code": "VN",
+    "libelle": "VIET NAM"
+  },
+  {
+    "code": "VG",
+    "libelle": "VIRGIN ISLANDS, BRITISH"
+  },
+  {
+    "code": "VI",
+    "libelle": "VIRGIN ISLANDS, U.S."
+  },
+  {
+    "code": "WF",
+    "libelle": "WALLIS AND FUTUNA"
+  },
+  {
+    "code": "EH",
+    "libelle": "WESTERN SAHARA"
+  },
+  {
+    "code": "YE",
+    "libelle": "YEMEN"
+  },
+  {
+    "code": "ZM",
+    "libelle": "ZAMBIA"
+  },
+  {
+    "code": "ZW",
+    "libelle": "ZIMBABWE"
+  }
+]

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Factures — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Factures / Certificats de paiement</h1>
+    <p>Chaque facture correspond à un certificat de paiement du fichier de déclaration.</p>
+  </div>
+  <a class="btn" href="{{ url_for('facture_new') }}">➕ Nouvelle facture</a>
+</div>
+
+<div class="card">
+  {% if factures %}
+  <table>
+    <thead>
+      <tr><th>Référence</th><th>Déclarant</th><th>Bénéficiaire</th><th>Date paiement</th>
+          <th class="num">Lignes</th><th class="num">Montant RS</th><th>Statut</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for f in factures %}
+      <tr>
+        <td><span class="code-chip">{{ f['reference'] }}</span></td>
+        <td class="muted">{{ f['declarant'] }}</td>
+        <td>{{ f['beneficiaire'] }}</td>
+        <td>{{ f['date_paiement'] }}</td>
+        <td class="num">{{ f['nb_lignes'] }}</td>
+        <td class="num"><strong>{{ fmt(f['total_rs']) }} D</strong></td>
+        <td><span class="badge {{ statut_badge[f['statut']] }}">{{ f['statut'] }}</span></td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('facture_detail', f_id=f['id']) }}">Ouvrir</a>
+            <form method="post" action="{{ url_for('facture_delete', f_id=f['id']) }}" onsubmit="return confirm('Supprimer la facture et ses lignes ?')">
+              <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucune facture. <a href="{{ url_for('facture_new') }}">Créer une facture</a> puis ajouter ses lignes d'opération.</p>
+  {% endif %}
+</div>
+{% endblock %}

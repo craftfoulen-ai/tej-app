@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle facture — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Nouvelle facture / certificat</h1>
+    <p>La référence est la <code class="inline">Ref_certif_chez_declarant</code> transmise dans le fichier XML.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('facture_list') }}">← Retour</a>
+</div>
+
+<div class="card">
+  <form method="post">
+    <div class="grid-form">
+      <div class="field">
+        <label>Déclarant *</label>
+        <select name="declarant_id" required>
+          {% for d in declarants %}
+          <option value="{{ d['id'] }}">{{ d['raison_sociale'] }} ({{ d['matricule_fiscal'] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Bénéficiaire *</label>
+        <select name="beneficiaire_id" required>
+          {% for b in benefs %}
+          <option value="{{ b['id'] }}">{{ b['nom'] }} ({{ b['identifiant'] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Référence certificat *</label>
+        <input name="reference" required placeholder="FAC-2025-001">
+      </div>
+      <div class="field">
+        <label>Date de paiement *</label>
+        <input type="date" name="date_paiement" required value="{{ today }}">
+      </div>
+      <div class="field">
+        <label>Devise de paiement</label>
+        <select name="devise_code">
+          <option value="">TND — Dinar tunisien</option>
+          {% for dv in devises %}
+          <option value="{{ dv['code'] }}">{{ dv['code'] }} — {{ dv['libelle'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Taux de change (si devise)</label>
+        <input type="number" step="any" min="0" name="taux_change" placeholder="ex : 3.1">
+      </div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" type="submit">Créer la facture</button>
+    </div>
+    <p class="hint">Les lignes d'opération (codes RS1 à RS11) sont ajoutées à l'étape suivante.</p>
+  </form>
+</div>
+{% endblock %}

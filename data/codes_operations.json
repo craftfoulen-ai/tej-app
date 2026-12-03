@@ -1,0 +1,237 @@
+[
+  {
+    "code": "RS1_000001",
+    "libelle": "Loyers d’hôtels servis aux personnes morales et aux personnes physiques soumises à l’impôt sur le revenu selon le régime réel",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS1_000002",
+    "libelle": "Loyers servis à des résidents établis",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS2_000001",
+    "libelle": "Honoraires servis aux BNC forfait d’assiette, commissions, courtages, rémunérations des activités non commerciales qu'elle qu'en soit l'appellation servis à des résidents établis.",
+    "taux_indicatif": 10
+  },
+  {
+    "code": "RS2_000002",
+    "libelle": "Honoraires servis aux BNC régime réel résidents établis.",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS2_000003",
+    "libelle": "Rémunérations en contrepartie de la performance.",
+    "taux_indicatif": 10
+  },
+  {
+    "code": "RS2_000004",
+    "libelle": "Rémunérations servies aux artistes, aux créateurs soumis à l’impôt sur le revenu selon le régime réel et aux personnes morales au titre de la production, la diffusion et la présentation des œuvres théâtrales, scénique, musicale, littéraire et plastiques et cinématographique, et au titre des rémunérations servies aux titulaires des droits d'auteur et des droits voisins dans le cadre de la gestion collective des droits de la propriété littéraire et artistique",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS2_000005",
+    "libelle": "Honoraires servis aux BNC régime réel résidents, établis et exonérés de la retenue à la source au titre de l'IRPP ou de l'IS",
+    "taux_indicatif": 0
+  },
+  {
+    "code": "RS3_000001",
+    "libelle": "Revenus de capitaux mobiliers (autres que les dépôts en devise ou en dinars convertible) servis aux résidents soumi à l'impots (IS ou IRPP).",
+    "taux_indicatif": 10
+  },
+  {
+    "code": "RS3_000002",
+    "libelle": "Revenus de capitaux mobiliers (autres que les dépôts en devise ou en dinars convertible) servis aux résidents non soumis à l'impots (IS)..",
+    "taux_indicatif": 20
+  },
+  {
+    "code": "RS3_000003",
+    "libelle": "Revenus de capitaux mobiliers (autres que les dépôts en devise ou en dinars convertible) servis aux non résidents autres que banques",
+    "taux_indicatif": 20
+  },
+  {
+    "code": "RS3_000004",
+    "libelle": "Revenus de capitaux mobiliers servis aux banques non établit",
+    "taux_indicatif": 10
+  },
+  {
+    "code": "RS3_000005",
+    "libelle": "Revenus de capitaux mobiliers servis aux non établit (autres que les banques) et résidents dans un Etat ou un territoire dont le régime fiscal est privilégié",
+    "taux_indicatif": 20
+  },
+  {
+    "code": "RS4_000001",
+    "libelle": "Revenus de valeurs mobilières(cession d’actions, parts sociales et parts des fonds) servis à des personnes morales non résidentes non établis.",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS4_000002",
+    "libelle": "Revenus de valeurs mobilières(cession d’actions, parts sociales et parts des fonds) servis à des personnes physiques non résidentes non établis.",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS5_000001",
+    "libelle": "Dividendes servies à des personnes physiques résidentes",
+    "taux_indicatif": 10
+  },
+  {
+    "code": "RS5_000002",
+    "libelle": "Dividendes servis à des personnes physiques et personnes morales non résidentes.",
+    "taux_indicatif": 20
+  },
+  {
+    "code": "RS5_000003",
+    "libelle": "Dividendes servis à des personnes physiques et personnes morales résidentes dans un Etat ou un territoire dont le régime fiscal est privilégié",
+    "taux_indicatif": 20
+  },
+  {
+    "code": "RS6_000001",
+    "libelle": "Cession de fonds de commerce par les personnes morales et les personnes physiques résidentes",
+    "taux_indicatif": 2.5
+  },
+  {
+    "code": "RS6_000002",
+    "libelle": "Cession d’immeubles et des droits sociaux dans les sociétés immobilières par les personnes morales et les personnes physiques résidentes",
+    "taux_indicatif": 5
+  },
+  {
+    "code": "RS6_000003",
+    "libelle": "Cession d’immeubles et des droits sociaux dans les sociétés immobilières par les personnes physiques non residentes",
+    "taux_indicatif": 5
+  },
+  {
+    "code": "RS6_000004",
+    "libelle": "Cession d’immeubles et des droits sociaux dans les sociétés immobilières par les personnes physiques",
+    "taux_indicatif": 5
+  },
+  {
+    "code": "RS6_000005",
+    "libelle": "Cession d'immeubles et des droits sociaux dans les sociétés immobilières par les personnes morales non résidentes et non établies en Tunisie.",
+    "taux_indicatif": 5
+  },
+  {
+    "code": "RS7_000001",
+    "libelle": "Montants égaux ou supérieurs à 1.000 D y compris la TVA au titre des acquisitions des marchandises, matériel équipements et de services, auprés des personnes physiques et des peronnes morales soumis à l'IS au taux autres que 15% et 10%",
+    "taux_indicatif": 1
+  },
+  {
+    "code": "RS7_000002",
+    "libelle": "Montants égaux ou supérieurs à 1.000 D y compris la TVA au titre des acquisitions des marchandises, matériel équipements et de services, auprés des personnes physiques et des peronnes morales soumis à l'IS au taux de 15%",
+    "taux_indicatif": 1
+  },
+  {
+    "code": "RS7_000003",
+    "libelle": "Montants égaux ou supérieurs à 1.000 D y compris la TVA au titre des acquisitions des marchandises, matériel équipements et de servicesauprés des personnes physiques bénéfiçiant de la déduction de 2/3 et des peronnes morales soumois à l'IS au taux de 10%",
+    "taux_indicatif": 1
+  },
+  {
+    "code": "RS7_000004",
+    "libelle": "Le montant de la commission revenant aux distributeurs agréés des opérateurs de réseaux des télécommunications(personne physique).",
+    "taux_indicatif": 1
+  },
+  {
+    "code": "RS7_000005",
+    "libelle": "Le montant de la commission revenant aux distributeurs agréés des opérateurs de réseaux des télécommunications( personne morale).",
+    "taux_indicatif": 1
+  },
+  {
+    "code": "RS7_000006",
+    "libelle": "Montants égaux ou supérieurs à 1.000 D y compris la TVA au titre des acquisitions des marchandises, matériel équipements et de services, auprès des personnes physiques et des personnes morales exonérés de la retenue à la source au titre de l'IRPP ou de l'IS",
+    "taux_indicatif": 0
+  },
+  {
+    "code": "RS7_000007",
+    "libelle": "Montants payés par les prestataires de services de livraison aux personnes qui vendent leurs marchandises à travers l'internet et les moyens de diffusion audiovisuelle",
+    "taux_indicatif": 1
+  },
+  {
+    "code": "RS8_000001",
+    "libelle": "Rémunérations et primes servies aux membres des conseils, des directoires et des comités des sociétés anonymes payes aux résidents.",
+    "taux_indicatif": 10
+  },
+  {
+    "code": "RS8_000002",
+    "libelle": "Rémunérations et primes servies aux membres des conseils, des directoires et des comités des sociétés anonymes payes aux non résidents.",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS8_000003",
+    "libelle": "Rémunérations et primes servies aux membres des conseils, des directoires et des comités des sociétés anonymes payes aux résidents dans ans un Etat ou un territoire dont le régime fiscal est privilégié",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS9_000001",
+    "libelle": "Rémunérations servies à des non-résidents non établis en Tunisie.",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS9_000002",
+    "libelle": "Redevances (Rémunérations servies à des non-résidents non établis en Tunisie.)",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS9_000003",
+    "libelle": "Rémunérations payées aux nresidents dans un Etat ou un territoire dont le régime fiscal est privilégié",
+    "taux_indicatif": 35
+  },
+  {
+    "code": "RS9_000004",
+    "libelle": "Rémunérations payées aux non-résidents et établis en Tunisie pour une période n’excédant pas 6 mois au titre : des travaux de construction",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS9_000005",
+    "libelle": "Rémunérations payées aux non-résidents et établis en Tunisie pour une période n’excédant pas 6 mois au titre : des opérations de montage",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS9_000006",
+    "libelle": "Rémunérations payées aux non-résidents et établis en Tunisie pour une période n’excédant pas 6 mois au titre : des autres services",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS9_000007",
+    "libelle": "Les rémunérations payées aux non résidents établis en Tunisie qui ne procèdent pas au dépôt de la déclaration d'existence autre qu’établissement stable d'une spersonne physique ou morale residente dans un Etat ou un territoire dont le régime fiscal est privilégié",
+    "taux_indicatif": 35
+  },
+  {
+    "code": "RS9_000008",
+    "libelle": "Les rémunérations payées aux non résidents établis en Tunisie et residents dans un Etat ou un territoire dont le régime fiscal est privilégié qui ne procèdent pas au dépôt de la déclaration d'existence",
+    "taux_indicatif": 35
+  },
+  {
+    "code": "RS10_000001",
+    "libelle": "Traitements, salaires, pensions et rentes viagères",
+    "taux_indicatif": 0
+  },
+  {
+    "code": "RS10_000002",
+    "libelle": "Traitements, salaires, pensions et rentes viagères pour une période dépassant pas 6 mois",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS10_000003",
+    "libelle": "Traitements et salaires payés aux salariés de nationalité étrangère par les sociétés totalement exportatrices dans le cadre du code d’investissements, ou les établissements de crédits non résidents exerçant dans le cadre du code de prestation des services aux non résidents ou les entreprises exerçant dans les parcs d’activités économiques ou selon la réglementation relative à la production des carburants ou dans le cadre du code des mines ou selon une convention avec l’Etat tunisien",
+    "taux_indicatif": 5
+  },
+  {
+    "code": "RS10_000004",
+    "libelle": "Rémunérations payées aux salariés et aux non salariés en contrepartie d’un travail occasionnel ou accidentel en dehors de leur activité principale.",
+    "taux_indicatif": 10
+  },
+  {
+    "code": "RS10_000005",
+    "libelle": "Les rémunérations servies aux salariés non-résidents en Tunisie exerçant un emploi en Tunisie pour une période qui ne dépasse pas 6 mois,",
+    "taux_indicatif": 15
+  },
+  {
+    "code": "RS10_000006",
+    "libelle": "Contribution sociale de solidarité",
+    "taux_indicatif": 1
+  },
+  {
+    "code": "RS11_000001",
+    "libelle": "Jeux de pari et loterie autres que les paris mutuels sur les courses de chevaux et des concours de pronostics sportifs et les gains en nature des jeux de pari, de hasard et de loterie.",
+    "taux_indicatif": 10
+  }
+]

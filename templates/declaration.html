@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Déclaration RS — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Génération de la déclaration RS</h1>
+    <p>Construit le fichier <code class="inline">DeclarationsRS</code> conforme au XSD TEJDeclarationRS v1.0, à téléverser sur la plateforme de télédéclaration.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post">
+    <input type="hidden" name="action" value="preview">
+    <div class="grid-form">
+      <div class="field">
+        <label>Déclarant</label>
+        <select name="declarant_id">
+          <option value="">Tous les déclarants</option>
+          {% for d in declarants %}
+          <option value="{{ d['id'] }}" {{ 'selected' if declarant_id|string == d['id']|string }}>{{ d['raison_sociale'] }} ({{ d['matricule_fiscal'] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Acte de dépôt</label>
+        <select name="acte_depot">
+          <option value="0" {{ 'selected' if acte_depot == '0' }}>0 — Initiale</option>
+          <option value="1" {{ 'selected' if acte_depot == '1' }}>1 — Rectificative</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Année de dépôt *</label>
+        <input name="annee_depot" required pattern="20\d{2}" value="{{ annee }}">
+      </div>
+      <div class="field">
+        <label>Mois de dépôt (période des paiements) *</label>
+        <select name="mois_depot">
+          {% for m in ['01','02','03','04','05','06','07','08','09','10','11','12'] %}
+          <option value="{{ m }}" {{ 'selected' if mois == m }}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" type="submit">🔍 Rechercher les certificats</button>
+    </div>
+  </form>
+</div>
+
+{% if factures or annulables %}
+<form method="post">
+  <input type="hidden" name="action" value="generate">
+  <input type="hidden" name="declarant_id" value="{{ declarant_id or '' }}">
+  <input type="hidden" name="annee_depot" value="{{ annee }}">
+  <input type="hidden" name="mois_depot" value="{{ mois }}">
+  <input type="hidden" name="acte_depot" value="{{ acte_depot }}">
+
+  <div class="card">
+    <div class="section-title">➕ Certificats à ajouter (période {{ mois }}/{{ annee }})</div>
+    {% if factures %}
+    <table>
+      <thead>
+        <tr><th>Inclure</th><th>Référence</th><th>Bénéficiaire</th><th>Date paiement</th>
+            <th class="num">Lignes</th><th class="num">Montant HT</th><th class="num">Montant RS</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for f in factures %}
+        {% set full = facture_full(f['id']) %}
+        <tr>
+          <td class="check-cell">
+            <input type="checkbox" name="ajouter" value="{{ f['id'] }}"
+                   {{ 'disabled' if not full['lignes'] }}>
+          </td>
+          <td><span class="code-chip">{{ f['reference'] }}</span></td>
+          <td>{{ f['beneficiaire'] }}</td>
+          <td>{{ f['date_paiement'] }}</td>
+          <td class="num">{{ full['lignes']|length }}</td>
+          <td class="num">{{ fmt(full['totaux']['ht']) }}</td>
+          <td class="num"><strong>{{ fmt(full['totaux']['rs']) }}</strong></td>
+          <td><span class="badge {{ 'badge-ok' if f['statut'] == 'declare' else 'badge-warn' }}">{{ f['statut'] }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Les factures sans ligne d'opération ne peuvent pas être incluses. Après génération, les certificats passent au statut « declare ».</p>
+    {% else %}
+    <p class="muted">Aucun certificat pour cette période.</p>
+    {% endif %}
+  </div>
+
+  {% if annulables %}
+  <div class="card">
+    <div class="section-title">🗑️ Certificats à annuler (déjà déclarés)</div>
+    <table>
+      <thead><tr><th>Annuler</th><th>Référence</th><th>Bénéficiaire</th><th>Date paiement</th></tr></thead>
+      <tbody>
+        {% for f in annulables %}
+        <tr>
+          <td class="check-cell"><input type="checkbox" name="annuler" value="{{ f['id'] }}"></td>
+          <td><span class="code-chip">{{ f['reference'] }}</span></td>
+          <td>{{ f['beneficiaire'] }}</td>
+          <td>{{ f['date_paiement'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="actions">
+    <button class="btn" type="submit">⬇️ Générer et télécharger le XML</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
