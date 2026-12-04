@@ -37,6 +37,9 @@
         {% if 'declaration' in session.get('droits_list', []) %}
             <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">{{ icons.nav_declaration() }} Déclaration RS</a>
         {% endif %}
+        {% if 'codes_operation' in session.get('droits_list', []) %}
+            <a href="{{ url_for('codes_operation_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('codes_operation') }}">{{ icons.nav_codes() }} Code opération</a>
+        {% endif %}
         {% if session.get('is_admin') or 'sauvegarde' in session.get('droits_list', []) %}
         <div class="nav-label">Administration</div>
         {% if session.get('is_admin') %}

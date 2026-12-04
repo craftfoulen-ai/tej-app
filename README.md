@@ -7,7 +7,9 @@ de télédéclaration des retenues à la source au format **TEJ (TEJDeclarationR
 
 - **Déclarant** : matricule fiscal (7 chiffres + lettre), catégorie PM/PP, coordonnées.
 - **Bénéficiaires (fournisseurs)** : identification par matricule fiscal, CIN,
-  passeport, carte de séjour ou autre identifiant fiscal ; résidence, pays (ISO 3166), contact.
+  passeport, carte de séjour ou autre identifiant fiscal ; **Code TVA** et
+  **Catégorie** (exactement une lettre, affichés après l'identifiant) ;
+  résidence, pays (ISO 3166), contact.
 - **Facture** : bénéficiaire/fournisseur, numéro, date de facture,
   **Total HT, Total TVA, Timbre fiscal, Total TTC** (calculés),
   statut **« En instance » / « Payée »**.
@@ -15,6 +17,17 @@ de télédéclaration des retenues à la source au format **TEJ (TEJDeclarationR
   **taux TVA (0, 7, 13 ou 19 %), montant HT, TVA** (calculée).
 
 `Total TTC = Total HT + Total TVA + Timbre fiscal`.
+
+## Code opération
+
+Le menu **« Code opération »** contient la table des natures de paiements
+soumises à RS (pré-remplie avec les 47 codes officiels RS1 → RS11) avec une
+colonne **Taux en pourcentage** modifiable. Actions par ligne : **Voir**,
+**Éditer**, **Supprimer** (+ « Nouveau code »). C'est cette table qui
+**alimente le sélecteur « Code opération »** du paiement : le taux RS est
+pré-rempli avec le taux saisi dans la table (modifiable au paiement).
+Droits par module : lecture (consultation/téléchargement), écriture
+(ajout/édition), suppression.
 
 ## Paiement et retenue à la source
 
@@ -120,7 +133,7 @@ Extraites des schémas officiels fournis (voir `scripts/extract_data.py`) :
 
 | Fichier | Contenu |
 |---|---|
-| `data/codes_operations.json` | 47 codes d'opérations RS1 → RS11 + taux indicatifs |
+| `data/codes_operations.json` | 47 codes d'opérations RS1 → RS11 + taux indicatifs (initialise la table Code opération) |
 | `data/pays.json` | 247 codes pays ISO 3166 (alpha-2, sans « TN ») |
 | `data/devises.json` | 179 devises ISO 4217 (sans « TND ») |
 

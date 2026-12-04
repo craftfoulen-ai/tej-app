@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Code opération — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Code opération</h1>
+    <p>Codes des natures de paiements soumises à retenue à la source (RS1 → RS11) avec leur taux en pourcentage. Ce tableau alimente le sélecteur « Code opération » du paiement.</p>
+  </div>
+  {% if 'w' in droits_map.get('codes_operation', '') %}<a class="btn" href="{{ url_for('codes_operation_new') }}">➕ Nouveau code</a>{% endif %}
+</div>
+
+<div class="card">
+  {% if codes %}
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="codes-table" placeholder="Rechercher…">
+  </div>
+  <table id="codes-table">
+    <thead><tr><th>Code</th><th>Libellé</th><th class="num">Taux (%)</th><th></th></tr></thead>
+    <tbody>
+      {% for c in codes %}
+      <tr>
+        <td><span class="code-chip">{{ c['code'] }}</span></td>
+        <td class="small">{{ c['libelle'] }}</td>
+        <td class="num"><strong>{{ c['taux'] | int if c['taux'] == c['taux'] | int else c['taux'] }}</strong> %</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('codes_operation_detail', c_id=c['id']) }}" title="Voir" aria-label="Voir le code {{ c['code'] }}">{{ icons.ouvrir() }}</a>
+            {% if 'w' in droits_map.get('codes_operation', '') %}<a class="btn btn-success btn-sm btn-icon" href="{{ url_for('codes_operation_edit', c_id=c['id']) }}" title="Éditer" aria-label="Éditer le code {{ c['code'] }}">{{ icons.modifier() }}</a>{% endif %}
+            {% if 'd' in droits_map.get('codes_operation', '') %}
+            <form method="post" action="{{ url_for('codes_operation_delete', c_id=c['id']) }}" onsubmit="return confirm('Supprimer ce code opération ?')">
+              <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer le code {{ c['code'] }}">{{ icons.supprimer() }}</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucun code opération.</p>
+  {% endif %}
+</div>
+{% endblock %}

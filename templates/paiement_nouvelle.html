@@ -79,7 +79,7 @@
         <label>Code opération (nature soumise à RS) *</label>
         <select name="code_operation" id="code_operation" required>
           {% for c in codes %}
-          <option value="{{ c['code'] }}" data-taux="{{ c['taux_indicatif'] }}">{{ c['code'] }} — {{ c['libelle'][:120] }}</option>
+          <option value="{{ c['code'] }}" data-taux="{{ c['taux'] }}">{{ c['code'] }} — {{ c['libelle'][:120] }}</option>
           {% endfor %}
         </select>
       </div>
@@ -117,7 +117,7 @@
 const OPS = {{ codes | tojson }};
 document.getElementById("code_operation").addEventListener("change", function () {
   const op = OPS.find(o => o.code === this.value);
-  if (op) document.getElementById("taux_rs").value = op.taux_indicatif;
+  if (op) document.getElementById("taux_rs").value = op.taux;
 });
 </script>
 {% endblock %}

@@ -60,6 +60,11 @@ def _load(name):
 CODES_OPERATIONS = _load("codes_operations.json")
 PAYS = _load("pays.json")
 OPS_BY_CODE = {o["code"]: o for o in CODES_OPERATIONS}
+
+
+def libelle_operation(code):
+    r = query("SELECT libelle FROM code_operation WHERE code=?", (code,), one=True)
+    return r["libelle"] if r else ""
 PAYS_BY_CODE = {p["code"]: p["libelle"] for p in PAYS}
 TAUX_TVA = [0, 7, 13, 19]
 
@@ -70,6 +75,7 @@ TYPE_IDENTIFIANT_LABELS = {
 }
 
 REGEX_MF = re.compile(r"^\d{7}[A-Z]$")
+REGEX_LETTER = re.compile(r"^[A-Z]$")
 REGEX_CIN = re.compile(r"^\d{8}$")
 REGEX_EMAIL = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
 REGEX_ANNEE = re.compile(r"^20\d{2}$")
@@ -81,6 +87,7 @@ DROITS_MODULES = [
     ("factures", "Factures"),
     ("paiements", "Paiement"),
     ("declaration", "Déclaration RS"),
+    ("codes_operation", "Code opération"),
     ("sauvegarde", "Sauvegarde/Restauration"),
 ]
 PERM_LEC, PERM_ECR, PERM_SUP = "r", "w", "d"
@@ -99,10 +106,12 @@ MODULE_PAR_PREFIXE = (
     ("ligne", "factures"),
     ("paiement", "paiements"),
     ("declaration", "declaration"),
+    ("codes_operation", "codes_operation"),
     ("dashboard", "dashboard"),
 )
 ENDPOINT_PAR_MODULE = {
     "sauvegarde": "administration_sauvegarde",
+    "codes_operation": "codes_operation_list",
     "declarant": "declarant_list",
     "beneficiaires": "beneficiaire_list",
     "factures": "facture_list",
@@ -128,6 +137,8 @@ CREATE TABLE IF NOT EXISTS beneficiaire (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     type_identifiant INTEGER NOT NULL CHECK (type_identifiant BETWEEN 1 AND 5),
     identifiant TEXT NOT NULL,
+    code_tva TEXT NOT NULL DEFAULT '',
+    categorie_fiscale TEXT NOT NULL DEFAULT '',
     date_naissance TEXT,
     pays TEXT,
     resident INTEGER NOT NULL DEFAULT 1 CHECK (resident IN (0,1)),
@@ -137,6 +148,12 @@ CREATE TABLE IF NOT EXISTS beneficiaire (
     activite TEXT,
     email TEXT NOT NULL,
     telephone TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS code_operation (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    libelle TEXT NOT NULL,
+    taux REAL NOT NULL DEFAULT 0 CHECK (taux >= 0 AND taux <= 100)
 );
 CREATE TABLE IF NOT EXISTS paiement (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -209,6 +226,14 @@ def init_db():
     colonnes_users = {r[1] for r in db.execute("PRAGMA table_info(users)")}
     if "droits" not in colonnes_users:
         db.execute("ALTER TABLE users ADD COLUMN droits TEXT NOT NULL DEFAULT '" + DROITS_DEFAUT + "'")
+    colonnes_benef = {r[1] for r in db.execute("PRAGMA table_info(beneficiaire)")}
+    for col in ("code_tva", "categorie_fiscale"):
+        if col not in colonnes_benef:
+            db.execute(f"ALTER TABLE beneficiaire ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
+    if db.execute("SELECT COUNT(*) FROM code_operation").fetchone()[0] == 0:
+        for c in CODES_OPERATIONS:
+            db.execute("INSERT OR IGNORE INTO code_operation (code, libelle, taux) VALUES (?,?,?)",
+                       (c["code"], c["libelle"], float(c.get("taux_indicatif") or 0)))
     if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         db.execute("INSERT INTO users (username, password_hash, is_admin) VALUES (?,?,1)",
                    ("admin", generate_password_hash("admin")))
@@ -332,7 +357,7 @@ def validate_paiement(data):
         datetime.strptime(data["date_paiement"], "%Y-%m-%d")
     except (ValueError, TypeError):
         errors.append("Date de paiement invalide.")
-    if data["code_operation"] not in OPS_BY_CODE:
+    if not query("SELECT 1 FROM code_operation WHERE code=?", (data["code_operation"],), one=True):
         errors.append("Code opération inconnu.")
     taux_rs = data.get("taux_rs")
     if taux_rs is None or not (0 <= float(taux_rs) <= 100):
@@ -363,6 +388,10 @@ def validate_beneficiaire(b):
         errors.append("Pays obligatoire pour passeport / carte de séjour / autre identifiant.")
     if t in (2, 3, 4) and b.get("categorie") != "PP":
         errors.append("Catégorie PP obligatoire pour CIN / passeport / carte de séjour.")
+    if not REGEX_LETTER.match(b.get("code_tva") or ""):
+        errors.append("Code TVA : exactement une lettre (A–Z).")
+    if not REGEX_LETTER.match(b.get("categorie_fiscale") or ""):
+        errors.append("Catégorie fiscale : exactement une lettre (A–Z).")
     if not (b["nom"] or "").strip():
         errors.append("Nom / raison sociale obligatoire.")
     if not (b["adresse"] or "").strip():
@@ -644,6 +673,8 @@ def beneficiaire_form(edit):
         data = {
             "type_identifiant": int(request.form["type_identifiant"]),
             "identifiant": request.form["identifiant"].strip().upper(),
+            "code_tva": request.form["code_tva"].strip().upper(),
+            "categorie_fiscale": request.form["categorie_fiscale"].strip().upper(),
             "date_naissance": request.form.get("date_naissance") or None,
             "pays": request.form.get("pays") or None,
             "resident": 1 if request.form.get("resident") else 0,
@@ -665,17 +696,18 @@ def beneficiaire_form(edit):
             return render_template("beneficiaire_form.html", edit=merged,
                                    pays=PAYS, type_labels=TYPE_IDENTIFIANT_LABELS)
         db = get_db()
-        vals = (data["type_identifiant"], data["identifiant"], data["date_naissance"], data["pays"],
+        vals = (data["type_identifiant"], data["identifiant"], data["code_tva"], data["categorie_fiscale"],
+                data["date_naissance"], data["pays"],
                 data["resident"], data["categorie"], data["nom"], data["adresse"], data["activite"],
                 data["email"], data["telephone"])
         if edit:
-            db.execute("UPDATE beneficiaire SET type_identifiant=?, identifiant=?, date_naissance=?, pays=?, resident=?, "
+            db.execute("UPDATE beneficiaire SET type_identifiant=?, identifiant=?, code_tva=?, categorie_fiscale=?, date_naissance=?, pays=?, resident=?, "
                        "categorie=?, nom=?, adresse=?, activite=?, email=?, telephone=? WHERE id=?",
                        vals + (edit["id"],))
             flash("Bénéficiaire mis à jour.", "success")
         else:
-            db.execute("INSERT INTO beneficiaire (type_identifiant, identifiant, date_naissance, pays, resident, categorie, "
-                       "nom, adresse, activite, email, telephone) VALUES (?,?,?,?,?,?,?,?,?,?,?)", vals)
+            db.execute("INSERT INTO beneficiaire (type_identifiant, identifiant, code_tva, categorie_fiscale, date_naissance, pays, resident, categorie, "
+                       "nom, adresse, activite, email, telephone) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", vals)
             flash("Bénéficiaire ajouté.", "success")
         db.commit()
         return redirect(url_for("beneficiaire_list"))
@@ -777,7 +809,7 @@ def facture_detail(f_id):
     paiement = paiement_full(fac["paiement_id"]) if fac["paiement_id"] else None
     op_libelle = ""
     if paiement:
-        op_libelle = OPS_BY_CODE.get(paiement["code_operation"], {}).get("libelle", "")
+        op_libelle = libelle_operation(paiement["code_operation"])
     benefs = query("SELECT * FROM beneficiaire ORDER BY nom")
     return render_template("facture_detail.html", fac=fac, paiement=paiement,
                            op_libelle=op_libelle, benefs=benefs,
@@ -892,7 +924,7 @@ def paiement_list():
     paiements = query("SELECT * FROM paiement ORDER BY date_paiement DESC, id DESC")
     paiements = [paiement_full(p["id"]) for p in paiements]
     return render_template("paiements.html", paiements=paiements, fmt=fmt_dinars,
-                           op_libelle=lambda code: OPS_BY_CODE.get(code, {}).get("libelle", ""))
+                           op_libelle=libelle_operation)
 
 
 @app.route("/paiements/nouvelle")
@@ -919,7 +951,8 @@ def paiement_nouvelle():
                            declarants=declarants, benefs=benefs,
                            declarant_id=declarant_id, beneficiaire_id=beneficiaire_id,
                            fournisseur=fournisseur, factures=factures,
-                           codes=CODES_OPERATIONS, fmt=fmt_dinars,
+                           codes=[dict(r) for r in query("SELECT * FROM code_operation ORDER BY code")],
+                           fmt=fmt_dinars,
                            today=date.today().isoformat())
 
 
@@ -988,7 +1021,7 @@ def paiement_detail(p_id):
     if p is None:
         abort(404)
     return render_template("paiement_detail.html", p=p, fmt=fmt_dinars,
-                           op_libelle=OPS_BY_CODE.get(p["code_operation"], {}).get("libelle", ""))
+                           op_libelle=libelle_operation(p["code_operation"]))
 
 
 @app.route("/paiements/<int:p_id>/annuler", methods=["POST"])
@@ -1096,6 +1129,97 @@ def generate_xml():
                     headers={"Content-Disposition": f"attachment; filename={filename}"})
 
 # ---------------------------------------------------------------------------
+# Routes : codes opération
+# ---------------------------------------------------------------------------
+
+@app.route("/codes-operation")
+def codes_operation_list():
+    codes = query("SELECT * FROM code_operation ORDER BY code")
+    return render_template("codes_operation.html", codes=codes, fmt=fmt_dinars)
+
+
+@app.route("/codes-operation/<int:c_id>")
+def codes_operation_detail(c_id):
+    co = query("SELECT * FROM code_operation WHERE id=?", (c_id,), one=True)
+    if co is None:
+        abort(404)
+    nb = query("SELECT COUNT(*) c FROM paiement WHERE code_operation=?", (co["code"],), one=True)["c"]
+    return render_template("codes_operation_detail.html", co=co, nb_paiements=nb, fmt=fmt_dinars)
+
+
+def codes_operation_form(edit):
+    refus = exiger_droit("codes_operation", PERM_ECR)
+    if refus:
+        return refus
+    if request.method == "POST":
+        data = {
+            "code": request.form["code"].strip().upper(),
+            "libelle": request.form["libelle"].strip(),
+            "taux": request.form["taux"].strip().replace(",", "."),
+        }
+        errors = []
+        taux = None
+        if not data["code"]:
+            errors.append("Code obligatoire.")
+        if not data["libelle"]:
+            errors.append("Libellé obligatoire.")
+        try:
+            taux = float(data["taux"])
+            if not (0 <= taux <= 100):
+                raise ValueError
+        except ValueError:
+            errors.append("Taux : pourcentage entre 0 et 100.")
+        if errors:
+            for err in errors:
+                flash(err, "error")
+            merged = dict(edit) if edit else {}
+            merged.update(data)
+            return render_template("codes_operation_form.html", edit=merged)
+        db = get_db()
+        try:
+            if edit:
+                db.execute("UPDATE code_operation SET code=?, libelle=?, taux=? WHERE id=?",
+                           (data["code"], data["libelle"], taux, edit["id"]))
+                flash("Code opération mis à jour.", "success")
+            else:
+                db.execute("INSERT INTO code_operation (code, libelle, taux) VALUES (?,?,?)",
+                           (data["code"], data["libelle"], taux))
+                flash("Code opération ajouté.", "success")
+            db.commit()
+        except sqlite3.IntegrityError:
+            flash("Ce code existe déjà.", "error")
+    return redirect(url_for("codes_operation_list"))
+
+
+@app.route("/codes-operation/new", methods=["GET", "POST"])
+def codes_operation_new():
+    return codes_operation_form(None)
+
+
+@app.route("/codes-operation/<int:c_id>/edit", methods=["GET", "POST"])
+def codes_operation_edit(c_id):
+    edit = query("SELECT * FROM code_operation WHERE id=?", (c_id,), one=True)
+    if edit is None:
+        abort(404)
+    return codes_operation_form(dict(edit))
+
+
+@app.route("/codes-operation/<int:c_id>/delete", methods=["POST"])
+def codes_operation_delete(c_id):
+    refus = exiger_droit("codes_operation", PERM_SUP)
+    if refus:
+        return refus
+    co = query("SELECT * FROM code_operation WHERE id=?", (c_id,), one=True)
+    if co is None:
+        abort(404)
+    db = get_db()
+    db.execute("DELETE FROM code_operation WHERE id=?", (c_id,))
+    db.commit()
+    flash(f"Code opération {co['code']} supprimé.", "success")
+    return redirect(url_for("codes_operation_list"))
+
+
+# ---------------------------------------------------------------------------
 # Authentification
 # ---------------------------------------------------------------------------
 
@@ -1135,7 +1259,9 @@ def droits_formulaire():
 def exiger_droit(module, perm):
     if perm in session.get("droits_map", {}).get(module, ""):
         return None
-    flash(f"Accès refusé : droit de {PERM_LIBELLES[perm]} manquant pour ce module.", "error")
+    libelle = PERM_LIBELLES[perm]
+    article = "d'" if libelle[0] in "aeéèêiou" else "de "
+    flash(f"Accès refusé : droit {article}{libelle} manquant pour ce module.", "error")
     return redirect(url_for("dashboard"))
 
 

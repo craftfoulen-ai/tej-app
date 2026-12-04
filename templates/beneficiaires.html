@@ -25,12 +25,14 @@
     </select>
   </div>
   <table id="beneficiaires-table">
-    <thead><tr><th>Nom / Raison sociale</th><th>Identifiant</th><th>Type</th><th>Résident</th><th>Pays</th><th>Contact</th><th></th></tr></thead>
+    <thead><tr><th>Nom / Raison sociale</th><th>Identifiant</th><th>Code TVA</th><th>Catégorie</th><th>Type</th><th>Résident</th><th>Pays</th><th>Contact</th><th></th></tr></thead>
     <tbody>
       {% for b in benefs %}
       <tr>
         <td>{{ b['nom'] }}</td>
         <td><span class="code-chip">{{ b['identifiant'] }}</span></td>
+        <td>{{ b['code_tva'] or '—' }}</td>
+        <td>{{ b['categorie_fiscale'] or '—' }}</td>
         <td class="small muted">{{ type_labels[b['type_identifiant']] }}</td>
         <td><span class="badge {{ 'badge-ok' if b['resident'] else 'badge-warn' }}">{{ 'Oui' if b['resident'] else 'Non' }}</span></td>
         <td class="small">{{ b['pays'] or '—' }}</td>

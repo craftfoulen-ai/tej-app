@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Code {{ co['code'] }} — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Code opération <span class="code-chip">{{ co['code'] }}</span></h1>
+  </div>
+  <div class="actions">
+    {% if 'w' in droits_map.get('codes_operation', '') %}<a class="btn btn-success" href="{{ url_for('codes_operation_edit', c_id=co['id']) }}">✏️ Éditer</a>{% endif %}
+    <a class="btn btn-secondary" href="{{ url_for('codes_operation_list') }}">← Retour</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">📋 Détails</div>
+  <table style="max-width:760px">
+    <tbody>
+      <tr><td>Code</td><td><span class="code-chip">{{ co['code'] }}</span></td></tr>
+      <tr><td>Libellé</td><td>{{ co['libelle'] }}</td></tr>
+      <tr><td>Taux</td><td class="num"><strong>{{ co['taux'] | int if co['taux'] == co['taux'] | int else co['taux'] }}</strong> %</td></tr>
+      <tr><td>Paiements liés</td><td class="num">{{ nb_paiements }}</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

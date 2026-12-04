@@ -37,6 +37,14 @@
         <label>Identifiant *</label>
         <input name="identifiant" required value="{{ edit['identifiant'] if edit else '' }}" placeholder="1234567A / 01234567 / N° passeport…">
       </div>
+      <div class="field">
+        <label>Code TVA * (1 lettre)</label>
+        <input name="code_tva" required maxlength="1" pattern="[A-Za-z]" value="{{ edit['code_tva'] if edit else '' }}" placeholder="ex : A" style="text-transform:uppercase" title="Exactement une lettre (A–Z)">
+      </div>
+      <div class="field">
+        <label>Catégorie * (1 lettre)</label>
+        <input name="categorie_fiscale" required maxlength="1" pattern="[A-Za-z]" value="{{ edit['categorie_fiscale'] if edit else '' }}" placeholder="ex : B" style="text-transform:uppercase" title="Exactement une lettre (A–Z)">
+      </div>
       <div class="field" id="f-date-naiss">
         <label>Date de naissance (CIN / passeport / carte séjour)</label>
         <input type="date" name="date_naissance" value="{{ edit['date_naissance'] | date_fr if edit and edit['date_naissance'] else '' }}">
@@ -51,7 +59,7 @@
         </select>
       </div>
       <div class="field">
-        <label>Catégorie *</label>
+        <label>Catégorie contribuable (PP/PM) *</label>
         <select name="categorie">
           <option value="PP" {{ 'selected' if edit and edit['categorie'] == 'PP' }}>PP — Personne physique</option>
           <option value="PM" {{ 'selected' if edit and edit['categorie'] == 'PM' }}>PM — Personne morale</option>
