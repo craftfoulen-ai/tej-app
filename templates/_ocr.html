@@ -2,7 +2,7 @@
   <div class="section-title">📄 Importer depuis un PDF (OCR par zones)</div>
   <p class="hint">Choisissez un fichier PDF, feuilletez les pages et dessinez une zone à la souris pour l'associer à un champ : la valeur reconnue remplit le formulaire. « Scanner toutes les pages » parcourt toutes les feuilles du PDF avec les zones définies.</p>
   <div class="ocr-toolbar">
-    <input type="file" id="ocr-file" accept="application/pdf">
+    <input type="file" id="ocr-file" name="fichier_pdf" accept="application/pdf" {% if ocr_config.form %}form="{{ ocr_config.form }}"{% endif %}>
     <button type="button" class="btn btn-secondary btn-sm" id="ocr-scan-all" disabled>🔍 Scanner toutes les pages</button>
     <span id="ocr-status" class="muted small"></span>
   </div>

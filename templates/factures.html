@@ -27,7 +27,7 @@
   </div>
   <table id="factures-table">
     <thead>
-      <tr><th>N°</th><th>Fournisseur</th><th>Déclarant</th><th>Date facture</th>
+      <tr><th>N°</th><th>Facture</th><th>Fournisseur</th><th>Déclarant</th><th>Date facture</th>
           <th class="num">Lignes</th><th class="num">Total HT</th><th class="num">Total TVA</th>
           <th class="num">Timbre</th><th class="num">Total TTC</th><th>Paiement</th><th>Statut</th><th></th></tr>
     </thead>
@@ -35,6 +35,7 @@
       {% for f in factures %}
       <tr>
         <td><span class="code-chip">{{ f['numero'] }}</span></td>
+        <td>{% if f['fichier_pdf'] %}<a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('facture_pdf', f_id=f['id']) }}" title="Facture (PDF)" aria-label="Ouvrir la facture PDF {{ f['numero'] }}">{{ icons.telecharger() }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
         <td>{{ f['fournisseur'] }}</td>
         <td class="muted">{{ f['declarant'] }}</td>
         <td>{{ f['date_facture'] }}</td>

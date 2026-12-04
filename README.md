@@ -12,7 +12,9 @@ de télédéclaration des retenues à la source au format **TEJ (TEJDeclarationR
   résidence, pays (ISO 3166), contact.
 - **Facture** : bénéficiaire/fournisseur, numéro, date de facture,
   **Total HT, Total TVA, Timbre fiscal, Total TTC** (calculés),
-  statut **« En instance » / « Payée »**.
+  statut « En instance » / « Payée », et une colonne **Facture** qui stocke
+  le fichier PDF joint depuis le panneau « Importer depuis un PDF (OCR par
+  zones) » (consultable en un clic depuis la liste des factures).
 - **Lignes de facture** : chaque facture contient au moins une ligne avec
   **taux TVA (0, 7, 13 ou 19 %), montant HT, TVA** (calculée).
 
@@ -91,6 +93,12 @@ Les formulaires « Bénéficiaires » et « Nouvelle facture » incluent un pann
 L'OCR s'exécute intégralement dans le navigateur (pdf.js + Tesseract.js
 chargés depuis un CDN : une connexion internet est requise à l'utilisation).
 Aucun document n'est envoyé au serveur.
+
+Sur les formulaires facture (création et ajout de ligne), le PDF choisi dans
+le panneau OCR est **joint automatiquement à la facture** : il apparaît dans
+la colonne « Facture » de la liste et s'ouvre via `/factures/<id>/pdf`.
+Seuls les fichiers PDF véritables (extension `.pdf` et en-tête `%PDF`) sont
+acceptés ; la pièce jointe est remplacée à chaque nouveau PDF choisi.
 
 ## Authentification
 

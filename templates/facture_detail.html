@@ -36,7 +36,8 @@
   "fields": [
     {"id": "montant_ht", "label": "Montant HT de la ligne (dinars)", "type": "money", "target": "montant_ht"},
     {"id": "taux_tva", "label": "Taux TVA de la ligne", "type": "taux", "target": "taux_tva", "options": taux_tva | map('string') | list}
-  ]
+  ],
+  "form": "ligne-form"
 } %}
 {% include "_ocr.html" %}
 {% endif %}
@@ -44,7 +45,7 @@
 <div class="card">
   {% if fac['statut'] == 'en_instance' and 'w' in droits_map.get('factures', '') %}
   <div class="section-title">➕ Ajouter une ligne</div>
-  <form method="post" action="{{ url_for('ligne_add', f_id=fac['id']) }}">
+  <form method="post" action="{{ url_for('ligne_add', f_id=fac['id']) }}" enctype="multipart/form-data" id="ligne-form">
     <div class="grid-form">
       <div class="field">
         <label>Montant HT (dinars) *</label>

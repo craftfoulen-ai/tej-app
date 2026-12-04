@@ -4,4 +4,5 @@ rs.db
 .env
 venv/
 backups/
+uploads/
 .secret_key

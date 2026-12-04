@@ -34,6 +34,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "rs.db")
 DATA_DIR = os.path.join(BASE, "data")
 BACKUP_DIR = os.path.join(BASE, "backups")
+UPLOADS_DIR = os.path.join(BASE, "uploads")
 SECRET_FILE = os.path.join(BASE, ".secret_key")
 
 app = Flask(__name__)
@@ -178,6 +179,7 @@ CREATE TABLE IF NOT EXISTS facture (
     timbre INTEGER NOT NULL DEFAULT 1000,
     statut TEXT NOT NULL DEFAULT 'en_instance' CHECK (statut IN ('en_instance','payee')),
     paiement_id INTEGER REFERENCES paiement(id),
+    fichier_pdf TEXT NOT NULL DEFAULT '',
     UNIQUE (declarant_id, numero)
 );
 CREATE TABLE IF NOT EXISTS users (
@@ -234,6 +236,9 @@ def init_db():
     colonnes_codes = {r[1] for r in db.execute("PRAGMA table_info(code_operation)")}
     if "choix" not in colonnes_codes:
         db.execute("ALTER TABLE code_operation ADD COLUMN choix INTEGER NOT NULL DEFAULT 1")
+    colonnes_facture = {r[1] for r in db.execute("PRAGMA table_info(facture)")}
+    if "fichier_pdf" not in colonnes_facture:
+        db.execute("ALTER TABLE facture ADD COLUMN fichier_pdf TEXT NOT NULL DEFAULT ''")
     if db.execute("SELECT COUNT(*) FROM code_operation").fetchone()[0] == 0:
         for c in CODES_OPERATIONS:
             db.execute("INSERT OR IGNORE INTO code_operation (code, libelle, taux) VALUES (?,?,?)",
@@ -768,6 +773,30 @@ def facture_list():
                            statut_badge=STATUT_BADGE, statut_labels=STATUT_LABELS)
 
 
+def sauver_pdf_facture(fichier, f_id):
+    if not fichier or not fichier.filename:
+        return None
+    nom = os.path.basename(fichier.filename)
+    contenu = fichier.read()
+    fichier.seek(0)
+    if not nom.lower().endswith(".pdf") or contenu[:4] != b"%PDF":
+        return False
+    os.makedirs(UPLOADS_DIR, exist_ok=True)
+    fichier.save(os.path.join(UPLOADS_DIR, f"facture-{f_id}.pdf"))
+    return nom
+
+
+@app.route("/factures/<int:f_id>/pdf")
+def facture_pdf(f_id):
+    fac = query("SELECT fichier_pdf FROM facture WHERE id=?", (f_id,), one=True)
+    if fac is None or not fac["fichier_pdf"]:
+        abort(404)
+    chemin = os.path.join(UPLOADS_DIR, f"facture-{f_id}.pdf")
+    if not os.path.isfile(chemin):
+        abort(404)
+    return send_file(chemin, mimetype="application/pdf", download_name=fac["fichier_pdf"])
+
+
 @app.route("/factures/new", methods=["GET", "POST"])
 def facture_new():
     refus = exiger_droit("factures", PERM_ECR)
@@ -799,8 +828,17 @@ def facture_new():
         except sqlite3.IntegrityError:
             flash("Ce numéro de facture existe déjà pour ce déclarant.", "error")
             return redirect(url_for("facture_new"))
+        f_id = query("SELECT last_insert_rowid() id", one=True)["id"]
+        nom_pdf = sauver_pdf_facture(request.files.get("fichier_pdf"), f_id)
+        if nom_pdf is False:
+            flash("Fichier joint ignoré : un fichier PDF est attendu.", "error")
+        elif nom_pdf:
+            db = get_db()
+            db.execute("UPDATE facture SET fichier_pdf=? WHERE id=?", (nom_pdf, f_id))
+            db.commit()
+            flash("Facture PDF jointe.", "success")
         flash("Facture créée. Ajoutez au moins une ligne.", "success")
-        return redirect(url_for("facture_detail", f_id=query("SELECT last_insert_rowid() id", one=True)["id"]))
+        return redirect(url_for("facture_detail", f_id=f_id))
     return render_template("facture_form.html", declarants=declarants, benefs=benefs,
                            today=date.today().isoformat())
 
@@ -897,6 +935,14 @@ def ligne_add(f_id):
         (f_id, data["montant_ht"], float(data["taux_tva"]),
          data["montant_tva"], data["montant_ttc"]))
     db.commit()
+    nom_pdf = sauver_pdf_facture(request.files.get("fichier_pdf"), f_id)
+    if nom_pdf is False:
+        flash("Fichier joint ignoré : un fichier PDF est attendu.", "error")
+    elif nom_pdf:
+        db = get_db()
+        db.execute("UPDATE facture SET fichier_pdf=? WHERE id=?", (nom_pdf, f_id))
+        db.commit()
+        flash("Facture PDF jointe.", "success")
     flash("Ligne ajoutée.", "success")
     return redirect(url_for("facture_detail", f_id=f_id))
 
