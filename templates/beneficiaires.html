@@ -12,7 +12,19 @@
 
 <div class="card">
   {% if benefs %}
-  <table>
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="beneficiaires-table" placeholder="Rechercher…">
+    <select class="filter-select" data-table="beneficiaires-table" data-col-name="Type">
+      <option value="">Type : tous</option>
+      {% for t, lbl in type_labels.items() %}<option>{{ lbl }}</option>{% endfor %}
+    </select>
+    <select class="filter-select" data-table="beneficiaires-table" data-col-name="Résident">
+      <option value="">Résident : tous</option>
+      <option>Oui</option>
+      <option>Non</option>
+    </select>
+  </div>
+  <table id="beneficiaires-table">
     <thead><tr><th>Nom / Raison sociale</th><th>Identifiant</th><th>Type</th><th>Résident</th><th>Pays</th><th>Contact</th><th></th></tr></thead>
     <tbody>
       {% for b in benefs %}

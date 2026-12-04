@@ -23,7 +23,15 @@
 <div class="card">
   <div class="section-title">🧾 Dernières factures</div>
   {% if dernieres %}
-  <table>
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="dernieres-table" placeholder="Rechercher…">
+    <select class="filter-select" data-table="dernieres-table" data-col-name="Statut">
+      <option value="">Statut : tous</option>
+      <option>En instance</option>
+      <option>Payée</option>
+    </select>
+  </div>
+  <table id="dernieres-table">
     <thead>
       <tr><th>N°</th><th>Fournisseur</th><th>Date</th><th class="num">Total HT</th><th class="num">Total TTC</th>
           <th>Paiement</th><th>Statut</th><th></th></tr>

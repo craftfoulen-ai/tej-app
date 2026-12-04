@@ -12,7 +12,20 @@
 
 <div class="card">
   {% if factures %}
-  <table>
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="factures-table" placeholder="Rechercher…">
+    {% set fournisseurs = factures | map(attribute='fournisseur') | unique | list | sort %}
+    <select class="filter-select" data-table="factures-table" data-col-name="Fournisseur">
+      <option value="">Fournisseur : tous</option>
+      {% for fr in fournisseurs %}<option>{{ fr }}</option>{% endfor %}
+    </select>
+    <select class="filter-select" data-table="factures-table" data-col-name="Statut">
+      <option value="">Statut : tous</option>
+      <option>En instance</option>
+      <option>Payée</option>
+    </select>
+  </div>
+  <table id="factures-table">
     <thead>
       <tr><th>N°</th><th>Fournisseur</th><th>Déclarant</th><th>Date facture</th>
           <th class="num">Lignes</th><th class="num">Total HT</th><th class="num">Total TVA</th>

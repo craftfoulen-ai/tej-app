@@ -17,7 +17,10 @@
 <div class="card">
   <div class="section-title">🧾 Factures réglées ({{ p['factures']|length }})</div>
   {% if p['factures'] %}
-  <table>
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="paiement-factures-table" placeholder="Rechercher…">
+  </div>
+    <table id="paiement-factures-table">
     <thead>
       <tr><th>N°</th><th>Date facture</th><th class="num">Total HT</th><th class="num">Total TVA</th>
           <th class="num">Timbre</th><th class="num">Total TTC</th><th class="num">Lignes</th><th></th></tr>

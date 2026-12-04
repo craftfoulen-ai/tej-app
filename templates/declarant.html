@@ -54,7 +54,10 @@
   <div class="card">
     <div class="section-title">📋 Déclarants enregistrés</div>
     {% if declarants %}
-    <table>
+    <div class="table-filters">
+    <input type="search" class="filter-text" data-table="declarants-table" placeholder="Rechercher…">
+  </div>
+      <table id="declarants-table">
       <thead><tr><th>Matricule</th><th>Raison sociale</th><th>Catégorie</th><th></th></tr></thead>
       <tbody>
         {% for d in declarants %}

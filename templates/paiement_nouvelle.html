@@ -45,7 +45,10 @@
   <form method="post" action="{{ url_for('paiement_creer') }}">
     <input type="hidden" name="declarant_id" value="{{ declarant_id }}">
     <input type="hidden" name="beneficiaire_id" value="{{ beneficiaire_id }}">
-    <table>
+    <div class="table-filters">
+    <input type="search" class="filter-text" data-table="factures-instance-table" placeholder="Rechercher…">
+  </div>
+      <table id="factures-instance-table">
       <thead>
         <tr><th>Payer</th><th>N°</th><th>Date facture</th><th class="num">Total HT</th>
             <th class="num">Total TVA</th><th class="num">Timbre</th><th class="num">Total TTC</th><th class="num">Lignes</th></tr>

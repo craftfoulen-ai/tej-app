@@ -12,7 +12,16 @@
 
 <div class="card">
   {% if paiements %}
-  <table>
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="paiements-table" placeholder="Rechercher…">
+    <select class="filter-select" data-table="paiements-table" data-col-name="Déclaration">
+      <option value="">Déclaration : toutes</option>
+      <option>Non déclaré</option>
+      <option>Déclaré</option>
+      <option>Annulé</option>
+    </select>
+  </div>
+  <table id="paiements-table">
     <thead>
       <tr><th>Référence</th><th>Fournisseur</th><th>Déclarant</th><th>Date paiement</th>
           <th class="num">Factures</th><th class="num">Total TTC</th>
