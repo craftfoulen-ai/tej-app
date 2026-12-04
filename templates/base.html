@@ -39,7 +39,8 @@
         {% endif %}
         {% if session.get('is_admin') %}
         <div class="nav-label">Administration</div>
-        <a href="{{ url_for('administration') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('administration') }}">{{ icons.nav_admin() }} Administration</a>
+        <a href="{{ url_for('administration_utilisateurs') }}" class="nav-sub {{ 'active' if request.endpoint and request.endpoint in ('administration', 'administration_utilisateurs', 'utilisateur_droits') }}">{{ icons.nav_groupe() }} Utilisateurs</a>
+        <a href="{{ url_for('administration_sauvegarde') }}" class="nav-sub {{ 'active' if request.endpoint and (request.endpoint.startswith('sauvegarde') or request.endpoint == 'restaurer_upload') }}">{{ icons.nav_admin() }} Sauvegarde/Restauration</a>
         {% endif %}
       </nav>
       <div class="sidebar-user" id="user-menu">

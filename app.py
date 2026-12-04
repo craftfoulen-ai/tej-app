@@ -82,7 +82,9 @@ DROITS_MODULES = [
     ("paiements", "Paiement"),
     ("declaration", "Déclaration RS"),
 ]
-DROITS_DEFAUT = ",".join(m for m, _ in DROITS_MODULES)
+PERM_LEC, PERM_ECR, PERM_SUP = "r", "w", "d"
+PERM_LIBELLES = {"r": "lecture", "w": "écriture", "d": "suppression"}
+DROITS_DEFAUT = ",".join(f"{m}:{PERM_LEC}{PERM_ECR}{PERM_SUP}" for m, _ in DROITS_MODULES)
 MODULE_PAR_PREFIXE = (
     ("administration", "administration"),
     ("declarant", "declarant"),
@@ -567,6 +569,9 @@ def declarant_list():
 
 @app.route("/declarant/save", methods=["POST"])
 def declarant_save():
+    refus = exiger_droit("declarant", PERM_ECR)
+    if refus:
+        return refus
     data = {
         "matricule_fiscal": request.form["matricule_fiscal"].strip().upper(),
         "categorie": request.form["categorie"],
@@ -600,6 +605,9 @@ def declarant_save():
 
 @app.route("/declarant/delete/<int:d_id>", methods=["POST"])
 def declarant_delete(d_id):
+    refus = exiger_droit("declarant", PERM_SUP)
+    if refus:
+        return refus
     db = get_db()
     used = query("SELECT COUNT(*) c FROM facture WHERE declarant_id=?", (d_id,), one=True)["c"]
     if used:
@@ -622,6 +630,9 @@ def beneficiaire_list():
 
 
 def beneficiaire_form(edit):
+    refus = exiger_droit("beneficiaires", PERM_ECR)
+    if refus:
+        return refus
     if request.method == "POST":
         data = {
             "type_identifiant": int(request.form["type_identifiant"]),
@@ -680,6 +691,9 @@ def beneficiaire_edit(b_id):
 
 @app.route("/beneficiaires/delete/<int:b_id>", methods=["POST"])
 def beneficiaire_delete(b_id):
+    refus = exiger_droit("beneficiaires", PERM_SUP)
+    if refus:
+        return refus
     db = get_db()
     used = query("SELECT COUNT(*) c FROM facture WHERE beneficiaire_id=?", (b_id,), one=True)["c"]
     if used:
@@ -713,6 +727,9 @@ def facture_list():
 
 @app.route("/factures/new", methods=["GET", "POST"])
 def facture_new():
+    refus = exiger_droit("factures", PERM_ECR)
+    if refus:
+        return refus
     declarants = query("SELECT * FROM declarant ORDER BY raison_sociale")
     benefs = query("SELECT * FROM beneficiaire ORDER BY nom")
     if request.method == "POST":
@@ -764,6 +781,9 @@ def facture_detail(f_id):
 
 @app.route("/factures/<int:f_id>/fournisseur", methods=["POST"])
 def facture_fournisseur(f_id):
+    refus = exiger_droit("factures", PERM_ECR)
+    if refus:
+        return refus
     fac = query("SELECT * FROM facture WHERE id=?", (f_id,), one=True)
     if fac is None:
         abort(404)
@@ -786,6 +806,9 @@ def facture_fournisseur(f_id):
 
 @app.route("/factures/<int:f_id>/delete", methods=["POST"])
 def facture_delete(f_id):
+    refus = exiger_droit("factures", PERM_SUP)
+    if refus:
+        return refus
     fac = query("SELECT * FROM facture WHERE id=?", (f_id,), one=True)
     if fac is None:
         abort(404)
@@ -805,6 +828,9 @@ def facture_delete(f_id):
 
 @app.route("/factures/<int:f_id>/lignes/add", methods=["POST"])
 def ligne_add(f_id):
+    refus = exiger_droit("factures", PERM_ECR)
+    if refus:
+        return refus
     fac = facture_full(f_id)
     if fac is None:
         abort(404)
@@ -834,6 +860,9 @@ def ligne_add(f_id):
 
 @app.route("/lignes/<int:l_id>/delete", methods=["POST"])
 def ligne_delete(l_id):
+    refus = exiger_droit("factures", PERM_SUP)
+    if refus:
+        return refus
     ligne = query("SELECT * FROM ligne_facture WHERE id=?", (l_id,), one=True)
     if ligne is None:
         abort(404)
@@ -861,6 +890,9 @@ def paiement_list():
 
 @app.route("/paiements/nouvelle")
 def paiement_nouvelle():
+    refus = exiger_droit("paiements", PERM_ECR)
+    if refus:
+        return refus
     declarants = query("SELECT * FROM declarant ORDER BY raison_sociale")
     benefs = query("SELECT * FROM beneficiaire ORDER BY nom")
     declarant_id = request.args.get("declarant_id")
@@ -886,6 +918,9 @@ def paiement_nouvelle():
 
 @app.route("/paiements/creer", methods=["POST"])
 def paiement_creer():
+    refus = exiger_droit("paiements", PERM_ECR)
+    if refus:
+        return refus
     data = {
         "declarant_id": request.form.get("declarant_id"),
         "beneficiaire_id": request.form.get("beneficiaire_id"),
@@ -951,6 +986,9 @@ def paiement_detail(p_id):
 
 @app.route("/paiements/<int:p_id>/annuler", methods=["POST"])
 def paiement_annuler(p_id):
+    refus = exiger_droit("paiements", PERM_SUP)
+    if refus:
+        return refus
     p = query("SELECT * FROM paiement WHERE id=?", (p_id,), one=True)
     if p is None:
         abort(404)
@@ -1009,6 +1047,9 @@ def declaration():
 
 
 def generate_xml():
+    refus = exiger_droit("declaration", PERM_ECR)
+    if refus:
+        return refus
     annee = request.form["annee_depot"]
     mois = request.form["mois_depot"]
     acte = request.form["acte_depot"]
@@ -1057,8 +1098,43 @@ TABLES_REQUISES = {"users", "declarant", "beneficiaire", "facture", "ligne_factu
 
 def droits_utilisateur(u):
     if u["is_admin"]:
-        return {m for m, _ in DROITS_MODULES}
-    return {d.strip() for d in (u["droits"] or "").split(",") if d.strip()}
+        return {m: PERM_LEC + PERM_ECR + PERM_SUP for m, _ in DROITS_MODULES}
+    modules_valides = {m for m, _ in DROITS_MODULES}
+    droits = {}
+    for entree in (u["droits"] or "").split(","):
+        entree = entree.strip()
+        if not entree:
+            continue
+        if ":" in entree:
+            m, perms = entree.split(":", 1)
+            perms = "".join(p for p in perms if p in PERM_LIBELLES)
+        else:
+            m, perms = entree, PERM_LEC + PERM_ECR + PERM_SUP
+        if m in modules_valides and perms:
+            droits[m] = perms
+    return droits
+
+
+def droits_formulaire():
+    parts = []
+    for m, _ in DROITS_MODULES:
+        perms = "".join(p for p in (PERM_LEC, PERM_ECR, PERM_SUP)
+                        if request.form.get(f"droits_{m}_{p}"))
+        if perms:
+            parts.append(f"{m}:{perms}")
+    return parts
+
+
+def exiger_droit(module, perm):
+    if perm in session.get("droits_map", {}).get(module, ""):
+        return None
+    flash(f"Accès refusé : droit de {PERM_LIBELLES[perm]} manquant pour ce module.", "error")
+    return redirect(url_for("dashboard"))
+
+
+@app.context_processor
+def injecter_droits():
+    return {"droits_map": session.get("droits_map", {})}
 
 
 @app.before_request
@@ -1073,12 +1149,14 @@ def exiger_connexion():
         return redirect(url_for("login"))
     droits = droits_utilisateur(u)
     session["is_admin"] = bool(u["is_admin"])
-    session["droits_list"] = sorted(droits)
+    session["droits_list"] = sorted(m for m, p in droits.items() if PERM_LEC in p)
+    session["droits_map"] = droits
     module = next((m for pref, m in MODULE_PAR_PREFIXE
                    if request.endpoint.startswith(pref)), None)
-    if module and module != "administration" and module not in droits:
+    if module and module != "administration" and PERM_LEC not in droits.get(module, ""):
         if module == "dashboard":
-            premier = next((m for m, _ in DROITS_MODULES if m in droits), None)
+            premier = next((m for m, _ in DROITS_MODULES
+                            if PERM_LEC in droits.get(m, "")), None)
             if premier:
                 return redirect(url_for(ENDPOINT_PAR_MODULE[premier]))
             session.clear()
@@ -1168,7 +1246,20 @@ def remplacer_base(source):
 
 @app.route("/administration")
 def administration():
+    return redirect(url_for("administration_utilisateurs"))
+
+
+@app.route("/administration/utilisateurs")
+def administration_utilisateurs():
     users = query("SELECT * FROM users ORDER BY username")
+    droits_par_user = {u["id"]: droits_utilisateur(u) for u in users}
+    return render_template("utilisateurs.html", users=users,
+                           droits_par_user=droits_par_user, modules=DROITS_MODULES,
+                           perm_libelles=PERM_LIBELLES, fmt=fmt_dinars)
+
+
+@app.route("/administration/sauvegarde")
+def administration_sauvegarde():
     sauvegardes = []
     if os.path.isdir(BACKUP_DIR):
         for nom in sorted(os.listdir(BACKUP_DIR), reverse=True):
@@ -1179,8 +1270,7 @@ def administration():
                     "taille": os.path.getsize(chemin),
                     "date": datetime.fromtimestamp(os.path.getmtime(chemin)),
                 })
-    return render_template("administration.html", users=users, sauvegardes=sauvegardes,
-                           modules=DROITS_MODULES, fmt=fmt_dinars)
+    return render_template("sauvegarde.html", sauvegardes=sauvegardes, fmt=fmt_dinars)
 
 
 @app.route("/administration/utilisateurs/ajouter", methods=["POST"])
@@ -1192,11 +1282,10 @@ def utilisateur_ajouter():
     elif len(motdepasse) < 6:
         flash("Mot de passe : 6 caractères minimum.", "error")
     else:
-        modules_valides = {m for m, _ in DROITS_MODULES}
-        droits = [d for d in request.form.getlist("droits") if d in modules_valides]
+        droits = droits_formulaire()
         if not droits:
-            flash("Sélectionnez au moins un module pour cet utilisateur.", "error")
-            return redirect(url_for("administration"))
+            flash("Sélectionnez au moins un module avec un droit de lecture.", "error")
+            return redirect(url_for("administration_utilisateurs"))
         db = get_db()
         try:
             db.execute("INSERT INTO users (username, password_hash, is_admin, droits) VALUES (?,?,?,?)",
@@ -1206,7 +1295,7 @@ def utilisateur_ajouter():
             flash(f"Utilisateur {username} créé.", "success")
         except sqlite3.IntegrityError:
             flash("Cet identifiant existe déjà.", "error")
-    return redirect(url_for("administration"))
+    return redirect(url_for("administration_utilisateurs"))
 
 
 @app.route("/administration/utilisateurs/<int:u_id>/motdepasse", methods=["POST"])
@@ -1214,32 +1303,32 @@ def utilisateur_motdepasse(u_id):
     motdepasse = request.form["password"]
     if len(motdepasse) < 6:
         flash("Mot de passe : 6 caractères minimum.", "error")
-        return redirect(url_for("administration"))
+        return redirect(url_for("administration_utilisateurs"))
     db = get_db()
     db.execute("UPDATE users SET password_hash=? WHERE id=?",
                (generate_password_hash(motdepasse), u_id))
     db.commit()
     flash("Mot de passe mis à jour.", "success")
-    return redirect(url_for("administration"))
+    return redirect(url_for("administration_utilisateurs"))
 
 
 @app.route("/administration/utilisateurs/<int:u_id>/supprimer", methods=["POST"])
 def utilisateur_supprimer(u_id):
     if u_id == session.get("user_id"):
         flash("Impossible de supprimer votre propre compte.", "error")
-        return redirect(url_for("administration"))
+        return redirect(url_for("administration_utilisateurs"))
     u = query("SELECT * FROM users WHERE id=?", (u_id,), one=True)
     if u is None:
         abort(404)
     admins = query("SELECT COUNT(*) c FROM users WHERE is_admin=1 AND id!=?", (u_id,), one=True)["c"]
     if u["is_admin"] and admins == 0:
         flash("Impossible de supprimer le dernier administrateur.", "error")
-        return redirect(url_for("administration"))
+        return redirect(url_for("administration_utilisateurs"))
     db = get_db()
     db.execute("DELETE FROM users WHERE id=?", (u_id,))
     db.commit()
     flash(f"Utilisateur {u['username']} supprimé.", "success")
-    return redirect(url_for("administration"))
+    return redirect(url_for("administration_utilisateurs"))
 
 
 @app.route("/administration/utilisateurs/<int:u_id>/droits", methods=["GET", "POST"])
@@ -1248,18 +1337,18 @@ def utilisateur_droits(u_id):
     if u is None:
         abort(404)
     if request.method == "POST":
-        modules_valides = {m for m, _ in DROITS_MODULES}
-        droits = [d for d in request.form.getlist("droits") if d in modules_valides]
+        droits = droits_formulaire()
         if not droits:
-            flash("Sélectionnez au moins un module.", "error")
+            flash("Sélectionnez au moins un module avec un droit de lecture.", "error")
             return redirect(url_for("utilisateur_droits", u_id=u_id))
         db = get_db()
         db.execute("UPDATE users SET droits=? WHERE id=?", (",".join(droits), u_id))
         db.commit()
         flash(f"Droits de {u['username']} mis à jour.", "success")
-        return redirect(url_for("administration"))
+        return redirect(url_for("administration_utilisateurs"))
     return render_template("utilisateur_droits.html", u=u, modules=DROITS_MODULES,
-                           droits_u=droits_utilisateur(u))
+                           droits_u=droits_utilisateur(u),
+                           perm_libelles=PERM_LIBELLES)
 
 
 @app.route("/administration/sauvegarder", methods=["POST"])
@@ -1268,7 +1357,7 @@ def sauvegarder():
     nom = f"sauvegarde-{datetime.now().strftime('%Y%m%d%H%M%S')}.db"
     shutil.copy2(DB_PATH, os.path.join(BACKUP_DIR, nom))
     flash(f"Sauvegarde créée : {nom}.", "success")
-    return redirect(url_for("administration"))
+    return redirect(url_for("administration_sauvegarde"))
 
 
 @app.route("/administration/sauvegardes/<nom>/telecharger")
@@ -1288,10 +1377,10 @@ def sauvegarde_restaurer(nom):
     chemin = os.path.join(BACKUP_DIR, nom)
     if not os.path.isfile(chemin) or not valider_base_sqlite(chemin):
         flash("Sauvegarde invalide : restauration refusée.", "error")
-        return redirect(url_for("administration"))
+        return redirect(url_for("administration_sauvegarde"))
     remplacer_base(chemin)
     flash(f"Base restaurée depuis {nom} (l'état précédent a été sauvegardé).", "success")
-    return redirect(url_for("administration"))
+    return redirect(url_for("administration_sauvegarde"))
 
 
 @app.route("/administration/sauvegardes/<nom>/supprimer", methods=["POST"])
@@ -1302,7 +1391,7 @@ def sauvegarde_supprimer(nom):
     if os.path.isfile(chemin):
         os.remove(chemin)
         flash(f"Sauvegarde {nom} supprimée.", "success")
-    return redirect(url_for("administration"))
+    return redirect(url_for("administration_sauvegarde"))
 
 
 @app.route("/administration/restaurer-upload", methods=["POST"])
@@ -1310,18 +1399,18 @@ def restaurer_upload():
     fichier = request.files.get("fichier")
     if not fichier or not fichier.filename:
         flash("Sélectionnez un fichier de base (.db).", "error")
-        return redirect(url_for("administration"))
+        return redirect(url_for("administration_sauvegarde"))
     os.makedirs(BACKUP_DIR, exist_ok=True)
     temp = os.path.join(BACKUP_DIR, f"upload-{datetime.now().strftime('%Y%m%d%H%M%S')}.db")
     fichier.save(temp)
     if not valider_base_sqlite(temp):
         os.remove(temp)
         flash("Fichier invalide : base SQLite attendue avec les tables de l'application.", "error")
-        return redirect(url_for("administration"))
+        return redirect(url_for("administration_sauvegarde"))
     remplacer_base(temp)
     os.remove(temp)
     flash("Base restaurée depuis le fichier (l'état précédent a été sauvegardé).", "success")
-    return redirect(url_for("administration"))
+    return redirect(url_for("administration_sauvegarde"))
 
 
 # ---------------------------------------------------------------------------

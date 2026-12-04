@@ -86,7 +86,7 @@
     {% endif %}
   </div>
 
-  {% if annulables %}
+  {% if annulables and 'w' in droits_map.get('declaration', '') %}
   <div class="card">
     <div class="section-title">🗑️ Paiements à annuler (déjà déclarés)</div>
     <table>
@@ -106,7 +106,7 @@
   {% endif %}
 
   <div class="actions">
-    <button class="btn" type="submit">⬇️ Générer et télécharger le XML</button>
+    {% if 'w' in droits_map.get('declaration', '') %}<button class="btn" type="submit">⬇️ Générer et télécharger le XML</button>{% else %}<p class="muted">Lecture seule : vous n'avez pas le droit de générer une déclaration.</p>{% endif %}
   </div>
 </form>
 {% endif %}

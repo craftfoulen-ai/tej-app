@@ -70,7 +70,7 @@
       </td></tr>
     </tbody>
   </table>
-  {% if p['declaration_etat'] != 'declare' %}
+  {% if p['declaration_etat'] != 'declare' and 'd' in droits_map.get('paiements', '') %}
   <div class="actions" style="margin-top:16px">
     <form method="post" action="{{ url_for('paiement_annuler', p_id=p['id']) }}"
           onsubmit="return confirm('Annuler ce paiement ? Les factures repasseront « En instance ».')">

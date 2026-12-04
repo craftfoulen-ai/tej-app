@@ -89,6 +89,8 @@ body {
 
 /* ---- Tables ---- */
 table { width: 100%; border-collapse: collapse; }
+.droits-matrix td, .droits-matrix th { text-align: left; }
+.droits-matrix td:nth-child(n+2), .droits-matrix th:nth-child(n+2) { text-align: center; width: 110px; }
 th {
   text-align: left; font-size: 13px; font-weight: 700;
   color: var(--text); padding: 10px 12px; border-bottom: 1px solid var(--border);
@@ -208,6 +210,7 @@ input.ocr-filled, select.ocr-filled { outline: 2px solid #16a34a; }
   position: relative;
   padding: 0; border-top: 1px solid rgba(255,255,255,.08);
 }
+.nav-sub { padding-left: 30px !important; font-size: 13px; }
 .user-menu-btn {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
   width: 100%; padding: 12px 10px;

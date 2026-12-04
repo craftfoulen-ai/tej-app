@@ -7,7 +7,7 @@
     <h1>Paiements</h1>
     <p>Chaque paiement règle une ou plusieurs factures « En instance » d'un fournisseur et porte une référence unique de 14 caractères.</p>
   </div>
-  <a class="btn" href="{{ url_for('paiement_nouvelle') }}">➕ Nouveau paiement</a>
+  {% if 'w' in droits_map.get('paiements', '') %}<a class="btn" href="{{ url_for('paiement_nouvelle') }}">➕ Nouveau paiement</a>{% endif %}
 </div>
 
 <div class="card">

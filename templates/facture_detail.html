@@ -7,7 +7,7 @@
     <h1>Facture <span class="code-chip">{{ fac['numero'] }}</span>
       <span class="badge {{ statut_badge[fac['statut']] }}" style="vertical-align:middle">{{ statut_labels[fac['statut']] }}</span>
     </h1>
-    {% if fac['statut'] == 'en_instance' and benefs|length > 1 %}
+    {% if fac['statut'] == 'en_instance' and benefs|length > 1 and 'w' in droits_map.get('factures', '') %}
     <form method="post" action="{{ url_for('facture_fournisseur', f_id=fac['id']) }}" class="inline-form">
       Fournisseur :
       <select name="beneficiaire_id">
@@ -42,7 +42,7 @@
 {% endif %}
 
 <div class="card">
-  {% if fac['statut'] == 'en_instance' %}
+  {% if fac['statut'] == 'en_instance' and 'w' in droits_map.get('factures', '') %}
   <div class="section-title">➕ Ajouter une ligne</div>
   <form method="post" action="{{ url_for('ligne_add', f_id=fac['id']) }}">
     <div class="grid-form">
@@ -70,7 +70,11 @@
     </div>
   </form>
   {% else %}
+  {% if fac['statut'] != 'en_instance' %}
   <p class="muted">Facture payée : les lignes ne sont plus modifiables. Pour la modifier, annulez d'abord le paiement {{ paiement['reference'] if paiement else '' }}.</p>
+  {% else %}
+  <p class="muted">Lecture seule : vous n'avez pas le droit d'écriture sur les factures.</p>
+  {% endif %}
   {% endif %}
 </div>
 
@@ -93,7 +97,7 @@
         <td>
           {% if fac['statut'] == 'en_instance' %}
           <form method="post" action="{{ url_for('ligne_delete', l_id=l['id']) }}" onsubmit="return confirm('Supprimer cette ligne ?')">
-            <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer la ligne">{{ icons.supprimer() }}</button>
+            {% if 'd' in droits_map.get('factures', '') %}<button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer la ligne">{{ icons.supprimer() }}</button>{% endif %}
           </form>
           {% endif %}
         </td>

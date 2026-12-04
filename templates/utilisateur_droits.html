@@ -4,29 +4,33 @@
 <div class="page-head">
   <div>
     <h1>🔑 Droits d'accès — {{ u['username'] }}</h1>
-    <p>{{ 'Administrateur : accès complet à tous les modules.' if u['is_admin'] else 'Cochez les modules autorisés pour cet utilisateur.' }}</p>
+    <p>{{ 'Administrateur : accès complet à tous les modules.' if u['is_admin'] else 'Pour chaque module, cochez les droits : lecture, écriture, suppression.' }}</p>
   </div>
-  <a class="btn btn-secondary" href="{{ url_for('administration') }}">← Retour</a>
+  <a class="btn btn-secondary" href="{{ url_for('administration_utilisateurs') }}">← Retour</a>
 </div>
 
 <div class="card">
   {% if u['is_admin'] %}
-  <p class="muted">Ce compte est administrateur : tous les modules sont accessibles et le menu Administration est visible.</p>
+  <p class="muted">Ce compte est administrateur : tous les modules et tous les droits (lecture, écriture, suppression) sont accordés, et le menu Administration est visible.</p>
   {% else %}
   <form method="post">
-    <div class="grid-form">
-      {% for m, lbl in modules %}
-      <div class="field">
-        <div class="checkbox" style="padding-top:0">
-          <input type="checkbox" name="droits" id="d-{{ m }}" value="{{ m }}" {{ 'checked' if m in droits_u }}>
-          <label for="d-{{ m }}" style="font-weight:500">{{ lbl }}</label>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
+    <table class="droits-matrix">
+      <thead><tr><th>Module</th><th>Lecture</th><th>Écriture</th><th>Suppression</th></tr></thead>
+      <tbody>
+        {% for m, lbl in modules %}
+        {% set perms = droits_u.get(m, '') %}
+        <tr>
+          <td>{{ lbl }}</td>
+          {% for p in ['r', 'w', 'd'] %}
+          <td><input type="checkbox" name="droits_{{ m }}_{{ p }}" id="d-{{ m }}-{{ p }}" {{ 'checked' if p in perms }}></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
     <div class="actions" style="margin-top:16px">
       <button class="btn" type="submit">Enregistrer les droits</button>
-      <a class="btn btn-secondary" href="{{ url_for('administration') }}">Annuler</a>
+      <a class="btn btn-secondary" href="{{ url_for('administration_utilisateurs') }}">Annuler</a>
     </div>
   </form>
   {% endif %}

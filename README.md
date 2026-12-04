@@ -90,20 +90,24 @@ de passe actuel, confirmation requise, 6 caractères minimum) et
 
 ## Administration
 
-Menu réservé aux administrateurs :
+Menu réservé aux administrateurs, avec deux sous-menus :
 
-- **Utilisateurs** : création (identifiant + mot de passe + rôle),
+- **Utilisateurs** : liste, création (identifiant + mot de passe + rôle),
   changement de mot de passe, suppression (impossible de supprimer son
   propre compte ou le dernier administrateur) ;
-- **Droits d'accès** : par utilisateur, module par module (tableau de
-  bord, déclarant, bénéficiaires, factures, paiement, déclaration RS).
-  Le menu latéral n'affiche que les modules autorisés et toute route
-  non autorisée est refusée ; les administrateurs ont tous les droits ;
-- **Sauvegarde** : copie de `rs.db` dans `backups/`, liste des sauvegardes
-  avec téléchargement, restauration et suppression ;
-- **Restauration** : depuis une sauvegarde existante ou depuis un fichier
-  téléversé (validé : en-tête SQLite, intégrité, tables requises). Avant
-  chaque restauration, l'état courant est automatiquement sauvegardé.
+- **Droits d'accès** : par utilisateur, pour **chaque module** (tableau de
+  bord, déclarant, bénéficiaires, factures, paiement, déclaration RS) on
+  choisit les droits **lecture / écriture / suppression**. Le menu latéral
+  n'affiche que les modules où l'utilisateur a au moins la lecture, les
+  boutons d'ajout/modification sont masqués sans droit d'écriture, les
+  boutons de suppression sans droit de suppression, et toute route non
+  autorisée est refusée côté serveur ; les administrateurs ont tous les
+  droits ; l'ancien format (modules seuls) reste accepté = tous les droits ;
+- **Sauvegarde/Restauration** : copie de `rs.db` dans `backups/`, liste des
+  sauvegardes avec téléchargement, restauration et suppression, et
+  restauration depuis un fichier téléversé (validé : en-tête SQLite,
+  intégrité, tables requises). Avant chaque restauration, l'état courant
+  est automatiquement sauvegardé.
 
 ## Données de référence
 

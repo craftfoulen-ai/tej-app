@@ -7,7 +7,7 @@
     <h1>Bénéficiaires</h1>
     <p>Contribuables identifiés par matricule fiscal, CIN, passeport, carte de séjour ou autre identifiant fiscal (TypeTaxpayer du XSD).</p>
   </div>
-  <a class="btn" href="{{ url_for('beneficiaire_new') }}">➕ Nouveau bénéficiaire</a>
+  {% if 'w' in droits_map.get('beneficiaires', '') %}<a class="btn" href="{{ url_for('beneficiaire_new') }}">➕ Nouveau bénéficiaire</a>{% endif %}
 </div>
 
 <div class="card">
@@ -37,10 +37,12 @@
         <td class="small muted">{{ b['email'] }}<br>{{ b['telephone'] }}</td>
         <td>
           <div class="actions">
-            <a class="btn btn-success btn-sm btn-icon" href="{{ url_for('beneficiaire_edit', b_id=b['id']) }}" title="Modifier" aria-label="Modifier le bénéficiaire {{ b['nom'] }}">{{ icons.modifier() }}</a>
+            {% if 'w' in droits_map.get('beneficiaires', '') %}<a class="btn btn-success btn-sm btn-icon" href="{{ url_for('beneficiaire_edit', b_id=b['id']) }}" title="Modifier" aria-label="Modifier le bénéficiaire {{ b['nom'] }}">{{ icons.modifier() }}</a>{% endif %}
+            {% if 'd' in droits_map.get('beneficiaires', '') %}
             <form method="post" action="{{ url_for('beneficiaire_delete', b_id=b['id']) }}" onsubmit="return confirm('Supprimer ce bénéficiaire ?')">
               <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer le bénéficiaire {{ b['nom'] }}">{{ icons.supprimer() }}</button>
             </form>
+            {% endif %}
           </div>
         </td>
       </tr>
