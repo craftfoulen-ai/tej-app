@@ -153,7 +153,8 @@ CREATE TABLE IF NOT EXISTS code_operation (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     code TEXT NOT NULL UNIQUE,
     libelle TEXT NOT NULL,
-    taux REAL NOT NULL DEFAULT 0 CHECK (taux >= 0 AND taux <= 100)
+    taux REAL NOT NULL DEFAULT 0 CHECK (taux >= 0 AND taux <= 100),
+    choix INTEGER NOT NULL DEFAULT 1 CHECK (choix IN (0,1))
 );
 CREATE TABLE IF NOT EXISTS paiement (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -230,6 +231,9 @@ def init_db():
     for col in ("code_tva", "categorie_fiscale"):
         if col not in colonnes_benef:
             db.execute(f"ALTER TABLE beneficiaire ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
+    colonnes_codes = {r[1] for r in db.execute("PRAGMA table_info(code_operation)")}
+    if "choix" not in colonnes_codes:
+        db.execute("ALTER TABLE code_operation ADD COLUMN choix INTEGER NOT NULL DEFAULT 1")
     if db.execute("SELECT COUNT(*) FROM code_operation").fetchone()[0] == 0:
         for c in CODES_OPERATIONS:
             db.execute("INSERT OR IGNORE INTO code_operation (code, libelle, taux) VALUES (?,?,?)",
@@ -951,7 +955,7 @@ def paiement_nouvelle():
                            declarants=declarants, benefs=benefs,
                            declarant_id=declarant_id, beneficiaire_id=beneficiaire_id,
                            fournisseur=fournisseur, factures=factures,
-                           codes=[dict(r) for r in query("SELECT * FROM code_operation ORDER BY code")],
+                           codes=[dict(r) for r in query("SELECT * FROM code_operation WHERE choix=1 ORDER BY code")],
                            fmt=fmt_dinars,
                            today=date.today().isoformat())
 
@@ -1156,6 +1160,7 @@ def codes_operation_form(edit):
             "code": request.form["code"].strip().upper(),
             "libelle": request.form["libelle"].strip(),
             "taux": request.form["taux"].strip().replace(",", "."),
+            "choix": 1 if request.form.get("choix") else 0,
         }
         errors = []
         taux = None
@@ -1178,12 +1183,12 @@ def codes_operation_form(edit):
         db = get_db()
         try:
             if edit:
-                db.execute("UPDATE code_operation SET code=?, libelle=?, taux=? WHERE id=?",
-                           (data["code"], data["libelle"], taux, edit["id"]))
+                db.execute("UPDATE code_operation SET code=?, libelle=?, taux=?, choix=? WHERE id=?",
+                           (data["code"], data["libelle"], taux, data["choix"], edit["id"]))
                 flash("Code opération mis à jour.", "success")
             else:
-                db.execute("INSERT INTO code_operation (code, libelle, taux) VALUES (?,?,?)",
-                           (data["code"], data["libelle"], taux))
+                db.execute("INSERT INTO code_operation (code, libelle, taux, choix) VALUES (?,?,?,?)",
+                           (data["code"], data["libelle"], taux, data["choix"]))
                 flash("Code opération ajouté.", "success")
             db.commit()
         except sqlite3.IntegrityError:
@@ -1202,6 +1207,21 @@ def codes_operation_edit(c_id):
     if edit is None:
         abort(404)
     return codes_operation_form(dict(edit))
+
+
+@app.route("/codes-operation/<int:c_id>/choix", methods=["POST"])
+def codes_operation_choix(c_id):
+    refus = exiger_droit("codes_operation", PERM_ECR)
+    if refus:
+        return refus
+    co = query("SELECT * FROM code_operation WHERE id=?", (c_id,), one=True)
+    if co is None:
+        abort(404)
+    db = get_db()
+    db.execute("UPDATE code_operation SET choix=? WHERE id=?",
+               (1 if request.form.get("choix") else 0, c_id))
+    db.commit()
+    return redirect(url_for("codes_operation_list"))
 
 
 @app.route("/codes-operation/<int:c_id>/delete", methods=["POST"])

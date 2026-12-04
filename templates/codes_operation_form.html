@@ -24,6 +24,13 @@
         <label>Taux (%) *</label>
         <input type="number" step="0.01" min="0" max="100" name="taux" required value="{{ edit['taux'] if edit else '' }}" placeholder="ex : 10">
       </div>
+      <div class="field">
+        <label>Choix</label>
+        <div class="checkbox" style="padding-top:4px">
+          <input type="checkbox" name="choix" id="choix" value="1" {{ 'checked' if (edit and edit.get('choix')) or not edit }}>
+          <label for="choix" style="font-weight:500">Proposer ce code dans le sélecteur « Code opération » du paiement</label>
+        </div>
+      </div>
     </div>
     <div class="actions" style="margin-top:16px">
       <button class="btn" type="submit">Enregistrer</button>

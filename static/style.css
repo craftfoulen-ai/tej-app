@@ -203,9 +203,9 @@ input.ocr-filled, select.ocr-filled { outline: 2px solid #16a34a; }
 /* ---- Login & administration ---- */
 .login-page {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  background: #0a0a0c;
+  background: #0a0a0c url("/static/login-bg.png") center/cover no-repeat fixed;
 }
-.login-box { width: 380px; max-width: 92vw; padding: 30px; }
+.login-box { width: 380px; max-width: 92vw; padding: 30px; background: rgba(255, 255, 255, .95); box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
 .sidebar-user {
   position: relative;
   padding: 0; border-top: 1px solid rgba(255,255,255,.08);

@@ -22,12 +22,16 @@ de télédéclaration des retenues à la source au format **TEJ (TEJDeclarationR
 
 Le menu **« Code opération »** contient la table des natures de paiements
 soumises à RS (pré-remplie avec les 47 codes officiels RS1 → RS11) avec une
-colonne **Taux en pourcentage** modifiable. Actions par ligne : **Voir**,
-**Éditer**, **Supprimer** (+ « Nouveau code »). C'est cette table qui
-**alimente le sélecteur « Code opération »** du paiement : le taux RS est
-pré-rempli avec le taux saisi dans la table (modifiable au paiement).
-Droits par module : lecture (consultation/téléchargement), écriture
-(ajout/édition), suppression.
+colonne **Taux en pourcentage** modifiable et une colonne **Choix** (case à
+cocher) : **seuls les codes cochés** apparaissent dans le sélecteur
+« Code opération » du paiement. Actions par ligne : **Voir**, **Éditer**,
+**Supprimer** (+ « Nouveau code »). Le taux RS du paiement est pré-rempli
+avec le taux saisi dans la table (modifiable au paiement) et l'**Assiette
+RS est par défaut « Montant TTC »**. Droits par module : lecture,
+écriture (ajout/édition/coche), suppression.
+
+La fenêtre de connexion utilise l'affiche fiscale tunisienne fournie comme
+image de fond (`static/login-bg.png`).
 
 ## Paiement et retenue à la source
 

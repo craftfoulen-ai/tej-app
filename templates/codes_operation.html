@@ -16,10 +16,17 @@
     <input type="search" class="filter-text" data-table="codes-table" placeholder="Rechercher…">
   </div>
   <table id="codes-table">
-    <thead><tr><th>Code</th><th>Libellé</th><th class="num">Taux (%)</th><th></th></tr></thead>
+    <thead><tr><th>Choix</th><th>Code</th><th>Libellé</th><th class="num">Taux (%)</th><th></th></tr></thead>
     <tbody>
       {% for c in codes %}
       <tr>
+        <td class="check-cell">
+          {% if 'w' in droits_map.get('codes_operation', '') %}
+          <form method="post" action="{{ url_for('codes_operation_choix', c_id=c['id']) }}" onchange="this.submit()">
+            <input type="checkbox" name="choix" value="1" {{ 'checked' if c['choix'] }} title="Coché : apparaît dans le sélecteur « Code opération » du paiement">
+          </form>
+          {% else %}{{ '☑' if c['choix'] else '☐' }}{% endif %}
+        </td>
         <td><span class="code-chip">{{ c['code'] }}</span></td>
         <td class="small">{{ c['libelle'] }}</td>
         <td class="num"><strong>{{ c['taux'] | int if c['taux'] == c['taux'] | int else c['taux'] }}</strong> %</td>
