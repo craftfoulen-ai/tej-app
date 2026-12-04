@@ -25,7 +25,15 @@
         <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">{{ icons.nav_facture() }} Factures</a>
         <a href="{{ url_for('paiement_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('paiement') }}">{{ icons.nav_paiement() }} Paiement</a>
         <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">{{ icons.nav_declaration() }} Déclaration RS</a>
+        {% if session.get('is_admin') %}
+        <div class="nav-label">Administration</div>
+        <a href="{{ url_for('administration') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('administration') }}">{{ icons.nav_admin() }} Administration</a>
+        {% endif %}
       </nav>
+      <div class="sidebar-user">
+        <span>{{ session.get('username', '') }}</span>
+        <a href="{{ url_for('logout') }}" title="Se déconnecter">Déconnexion</a>
+      </div>
       <div class="sidebar-footer">Conforme XSD TEJDeclarationRS 1.0<br>Montants en millimes</div>
     </aside>
     <main class="content">

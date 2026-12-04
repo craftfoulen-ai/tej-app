@@ -75,6 +75,27 @@ L'OCR s'exécute intégralement dans le navigateur (pdf.js + Tesseract.js
 chargés depuis un CDN : une connexion internet est requise à l'utilisation).
 Aucun document n'est envoyé au serveur.
 
+## Authentification
+
+L'application est protégée par une connexion : au premier lancement, un
+compte administrateur est créé avec `admin` / `admin` (**à changer
+immédiatement** dans Administration → Utilisateurs). Les mots de passe sont
+stockés hachés (Werkzeug). La clé de session est générée dans `.secret_key`
+(ou fournie par la variable d'environnement `SECRET_KEY`).
+
+## Administration
+
+Menu réservé aux administrateurs :
+
+- **Utilisateurs** : création (identifiant + mot de passe + rôle),
+  changement de mot de passe, suppression (impossible de supprimer son
+  propre compte ou le dernier administrateur) ;
+- **Sauvegarde** : copie de `rs.db` dans `backups/`, liste des sauvegardes
+  avec téléchargement, restauration et suppression ;
+- **Restauration** : depuis une sauvegarde existante ou depuis un fichier
+  téléversé (validé : en-tête SQLite, intégrité, tables requises). Avant
+  chaque restauration, l'état courant est automatiquement sauvegardé.
+
 ## Données de référence
 
 Extraites des schémas officiels fournis (voir `scripts/extract_data.py`) :

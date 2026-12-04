@@ -19,6 +19,7 @@ import math
 import os
 import re
 import secrets
+import shutil
 import sqlite3
 import string
 import xml.etree.ElementTree as ET
@@ -26,14 +27,26 @@ from datetime import date, datetime
 from xml.sax.saxutils import escape
 
 from flask import (Flask, Response, abort, flash, g, redirect, render_template,
-                   request, url_for)
+                   request, send_file, session, url_for)
+from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "rs.db")
 DATA_DIR = os.path.join(BASE, "data")
+BACKUP_DIR = os.path.join(BASE, "backups")
+SECRET_FILE = os.path.join(BASE, ".secret_key")
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "rs-app-dev-secret")
+if os.environ.get("SECRET_KEY"):
+    app.secret_key = os.environ["SECRET_KEY"]
+else:
+    try:
+        with open(SECRET_FILE, encoding="utf-8") as _f:
+            app.secret_key = _f.read().strip()
+    except FileNotFoundError:
+        app.secret_key = secrets.token_hex(32)
+        with open(SECRET_FILE, "w", encoding="utf-8") as _f:
+            _f.write(app.secret_key)
 
 # ---------------------------------------------------------------------------
 # Données de référence
@@ -114,6 +127,12 @@ CREATE TABLE IF NOT EXISTS facture (
     paiement_id INTEGER REFERENCES paiement(id),
     UNIQUE (declarant_id, numero)
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0,1))
+);
 CREATE TABLE IF NOT EXISTS ligne_facture (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     facture_id INTEGER NOT NULL REFERENCES facture(id) ON DELETE CASCADE,
@@ -151,6 +170,9 @@ def init_db():
             os.replace(DB_PATH, DB_PATH + "-old-" + datetime.now().strftime("%Y%m%d%H%M%S"))
             db = sqlite3.connect(DB_PATH)
     db.executescript(SCHEMA)
+    if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+        db.execute("INSERT INTO users (username, password_hash, is_admin) VALUES (?,?,1)",
+                   ("admin", generate_password_hash("admin")))
     db.commit()
     db.close()
 
@@ -994,6 +1016,208 @@ def generate_xml():
     filename = f"DeclarationsRS_{declarant['matricule_fiscal']}_{annee}{mois}_{acte}.xml"
     return Response(xml, mimetype="application/xml",
                     headers={"Content-Disposition": f"attachment; filename={filename}"})
+
+# ---------------------------------------------------------------------------
+# Authentification
+# ---------------------------------------------------------------------------
+
+REGEX_BACKUP_NAME = re.compile(r"^[A-Za-z0-9._-]+\.db$")
+TABLES_REQUISES = {"users", "declarant", "beneficiaire", "facture", "ligne_facture", "paiement"}
+
+
+@app.before_request
+def exiger_connexion():
+    if request.endpoint in (None, "static", "login"):
+        return None
+    if "user_id" not in session:
+        return redirect(url_for("login", next=request.path))
+    if request.endpoint.startswith("administration") and not session.get("is_admin"):
+        flash("Accès réservé aux administrateurs.", "error")
+        return redirect(url_for("dashboard"))
+    return None
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        u = query("SELECT * FROM users WHERE username=?",
+                  (request.form["username"].strip().lower(),), one=True)
+        if u and check_password_hash(u["password_hash"], request.form["password"]):
+            session["user_id"] = u["id"]
+            session["username"] = u["username"]
+            session["is_admin"] = bool(u["is_admin"])
+            dest = request.args.get("next") or url_for("dashboard")
+            if not dest.startswith("/") or dest.startswith("//"):
+                dest = url_for("dashboard")
+            return redirect(dest)
+        flash("Identifiant ou mot de passe incorrect.", "error")
+    return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+def valider_base_sqlite(path):
+    try:
+        with open(path, "rb") as f:
+            if f.read(16) != b"SQLite format 3\x00":
+                return False
+        conn = sqlite3.connect(path)
+        integrite = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        conn.close()
+        return integrite == "ok" and TABLES_REQUISES <= tables
+    except sqlite3.Error:
+        return False
+
+
+def remplacer_base(source):
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    horodatage = datetime.now().strftime("%Y%m%d%H%M%S")
+    copie_avant = os.path.join(BACKUP_DIR, f"pre-restauration-{horodatage}.db")
+    shutil.copy2(DB_PATH, copie_avant)
+    shutil.copy2(source, DB_PATH)
+
+
+# ---------------------------------------------------------------------------
+# Administration
+# ---------------------------------------------------------------------------
+
+@app.route("/administration")
+def administration():
+    users = query("SELECT * FROM users ORDER BY username")
+    sauvegardes = []
+    if os.path.isdir(BACKUP_DIR):
+        for nom in sorted(os.listdir(BACKUP_DIR), reverse=True):
+            chemin = os.path.join(BACKUP_DIR, nom)
+            if os.path.isfile(chemin) and REGEX_BACKUP_NAME.match(nom):
+                sauvegardes.append({
+                    "nom": nom,
+                    "taille": os.path.getsize(chemin),
+                    "date": datetime.fromtimestamp(os.path.getmtime(chemin)),
+                })
+    return render_template("administration.html", users=users, sauvegardes=sauvegardes,
+                           fmt=fmt_dinars)
+
+
+@app.route("/administration/utilisateurs/ajouter", methods=["POST"])
+def utilisateur_ajouter():
+    username = request.form["username"].strip().lower()
+    motdepasse = request.form["password"]
+    if len(username) < 3:
+        flash("Identifiant : 3 caractères minimum.", "error")
+    elif len(motdepasse) < 6:
+        flash("Mot de passe : 6 caractères minimum.", "error")
+    else:
+        db = get_db()
+        try:
+            db.execute("INSERT INTO users (username, password_hash, is_admin) VALUES (?,?,?)",
+                       (username, generate_password_hash(motdepasse),
+                        1 if request.form.get("is_admin") else 0))
+            db.commit()
+            flash(f"Utilisateur {username} créé.", "success")
+        except sqlite3.IntegrityError:
+            flash("Cet identifiant existe déjà.", "error")
+    return redirect(url_for("administration"))
+
+
+@app.route("/administration/utilisateurs/<int:u_id>/motdepasse", methods=["POST"])
+def utilisateur_motdepasse(u_id):
+    motdepasse = request.form["password"]
+    if len(motdepasse) < 6:
+        flash("Mot de passe : 6 caractères minimum.", "error")
+        return redirect(url_for("administration"))
+    db = get_db()
+    db.execute("UPDATE users SET password_hash=? WHERE id=?",
+               (generate_password_hash(motdepasse), u_id))
+    db.commit()
+    flash("Mot de passe mis à jour.", "success")
+    return redirect(url_for("administration"))
+
+
+@app.route("/administration/utilisateurs/<int:u_id>/supprimer", methods=["POST"])
+def utilisateur_supprimer(u_id):
+    if u_id == session.get("user_id"):
+        flash("Impossible de supprimer votre propre compte.", "error")
+        return redirect(url_for("administration"))
+    u = query("SELECT * FROM users WHERE id=?", (u_id,), one=True)
+    if u is None:
+        abort(404)
+    admins = query("SELECT COUNT(*) c FROM users WHERE is_admin=1 AND id!=?", (u_id,), one=True)["c"]
+    if u["is_admin"] and admins == 0:
+        flash("Impossible de supprimer le dernier administrateur.", "error")
+        return redirect(url_for("administration"))
+    db = get_db()
+    db.execute("DELETE FROM users WHERE id=?", (u_id,))
+    db.commit()
+    flash(f"Utilisateur {u['username']} supprimé.", "success")
+    return redirect(url_for("administration"))
+
+
+@app.route("/administration/sauvegarder", methods=["POST"])
+def sauvegarder():
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    nom = f"sauvegarde-{datetime.now().strftime('%Y%m%d%H%M%S')}.db"
+    shutil.copy2(DB_PATH, os.path.join(BACKUP_DIR, nom))
+    flash(f"Sauvegarde créée : {nom}.", "success")
+    return redirect(url_for("administration"))
+
+
+@app.route("/administration/sauvegardes/<nom>/telecharger")
+def sauvegarde_telecharger(nom):
+    if not REGEX_BACKUP_NAME.match(nom):
+        abort(404)
+    chemin = os.path.join(BACKUP_DIR, nom)
+    if not os.path.isfile(chemin):
+        abort(404)
+    return send_file(chemin, as_attachment=True, download_name=nom)
+
+
+@app.route("/administration/sauvegardes/<nom>/restaurer", methods=["POST"])
+def sauvegarde_restaurer(nom):
+    if not REGEX_BACKUP_NAME.match(nom):
+        abort(404)
+    chemin = os.path.join(BACKUP_DIR, nom)
+    if not os.path.isfile(chemin) or not valider_base_sqlite(chemin):
+        flash("Sauvegarde invalide : restauration refusée.", "error")
+        return redirect(url_for("administration"))
+    remplacer_base(chemin)
+    flash(f"Base restaurée depuis {nom} (l'état précédent a été sauvegardé).", "success")
+    return redirect(url_for("administration"))
+
+
+@app.route("/administration/sauvegardes/<nom>/supprimer", methods=["POST"])
+def sauvegarde_supprimer(nom):
+    if not REGEX_BACKUP_NAME.match(nom):
+        abort(404)
+    chemin = os.path.join(BACKUP_DIR, nom)
+    if os.path.isfile(chemin):
+        os.remove(chemin)
+        flash(f"Sauvegarde {nom} supprimée.", "success")
+    return redirect(url_for("administration"))
+
+
+@app.route("/administration/restaurer-upload", methods=["POST"])
+def restaurer_upload():
+    fichier = request.files.get("fichier")
+    if not fichier or not fichier.filename:
+        flash("Sélectionnez un fichier de base (.db).", "error")
+        return redirect(url_for("administration"))
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    temp = os.path.join(BACKUP_DIR, f"upload-{datetime.now().strftime('%Y%m%d%H%M%S')}.db")
+    fichier.save(temp)
+    if not valider_base_sqlite(temp):
+        os.remove(temp)
+        flash("Fichier invalide : base SQLite attendue avec les tables de l'application.", "error")
+        return redirect(url_for("administration"))
+    remplacer_base(temp)
+    os.remove(temp)
+    flash("Base restaurée depuis le fichier (l'état précédent a été sauvegardé).", "success")
+    return redirect(url_for("administration"))
+
 
 # ---------------------------------------------------------------------------
 # Démarrage

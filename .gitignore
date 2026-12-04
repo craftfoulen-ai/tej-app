@@ -3,3 +3,5 @@ __pycache__/
 rs.db
 .env
 venv/
+backups/
+.secret_key
