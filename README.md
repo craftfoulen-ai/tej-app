@@ -96,13 +96,18 @@ Menu réservé aux administrateurs, avec deux sous-menus :
   changement de mot de passe, suppression (impossible de supprimer son
   propre compte ou le dernier administrateur) ;
 - **Droits d'accès** : par utilisateur, pour **chaque module** (tableau de
-  bord, déclarant, bénéficiaires, factures, paiement, déclaration RS) on
-  choisit les droits **lecture / écriture / suppression**. Le menu latéral
-  n'affiche que les modules où l'utilisateur a au moins la lecture, les
-  boutons d'ajout/modification sont masqués sans droit d'écriture, les
-  boutons de suppression sans droit de suppression, et toute route non
-  autorisée est refusée côté serveur ; les administrateurs ont tous les
-  droits ; l'ancien format (modules seuls) reste accepté = tous les droits ;
+  bord, déclarant, bénéficiaires, factures, paiement, déclaration RS,
+  sauvegarde/restauration) on choisit les droits **lecture / écriture /
+  suppression**. Le menu latéral n'affiche que les modules où l'utilisateur
+  a au moins la lecture, les boutons d'ajout/modification sont masqués sans
+  droit d'écriture, les boutons de suppression sans droit de suppression,
+  et toute route non autorisée est refusée côté serveur. Le module
+  **Sauvegarde/Restauration** peut être octroyé à un utilisateur non admin
+  (lecture = consultation/téléchargement, écriture = créer/restaurer une
+  sauvegarde, suppression = supprimer une sauvegarde) ; le sous-menu
+  **Utilisateurs** reste réservé aux administrateurs. Les administrateurs
+  ont tous les droits ; l'ancien format (modules seuls) reste accepté =
+  tous les droits ;
 - **Sauvegarde/Restauration** : copie de `rs.db` dans `backups/`, liste des
   sauvegardes avec téléchargement, restauration et suppression, et
   restauration depuis un fichier téléversé (validé : en-tête SQLite,

@@ -37,9 +37,11 @@
         {% if 'declaration' in session.get('droits_list', []) %}
             <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">{{ icons.nav_declaration() }} Déclaration RS</a>
         {% endif %}
-        {% if session.get('is_admin') %}
+        {% if session.get('is_admin') or 'sauvegarde' in session.get('droits_list', []) %}
         <div class="nav-label">Administration</div>
+        {% if session.get('is_admin') %}
         <a href="{{ url_for('administration_utilisateurs') }}" class="nav-sub {{ 'active' if request.endpoint and request.endpoint in ('administration', 'administration_utilisateurs', 'utilisateur_droits') }}">{{ icons.nav_groupe() }} Utilisateurs</a>
+        {% endif %}
         <a href="{{ url_for('administration_sauvegarde') }}" class="nav-sub {{ 'active' if request.endpoint and (request.endpoint.startswith('sauvegarde') or request.endpoint == 'restaurer_upload') }}">{{ icons.nav_admin() }} Sauvegarde/Restauration</a>
         {% endif %}
       </nav>

@@ -7,15 +7,19 @@
     <h1>⚙️ Administration — Sauvegarde/Restauration</h1>
     <p>Sauvegarde et restauration de la base de données.</p>
   </div>
-  <a class="btn btn-secondary" href="{{ url_for('administration_utilisateurs') }}">👤 Utilisateurs</a>
+  {% if session.get('is_admin') %}<a class="btn btn-secondary" href="{{ url_for('administration_utilisateurs') }}">👤 Utilisateurs</a>{% endif %}
 </div>
 
 <div class="card">
   <div class="section-title">💾 Sauvegarde de la base</div>
   <p class="hint" style="margin-bottom:14px">La base complète (rs.db) est copiée dans le dossier <code class="inline">backups/</code> du serveur.</p>
+  {% if 'w' in droits_map.get('sauvegarde', '') %}
   <form method="post" action="{{ url_for('sauvegarder') }}">
     <button class="btn" type="submit">💾 Créer une sauvegarde</button>
   </form>
+  {% else %}
+  <p class="muted">Lecture seule : vous n'avez pas le droit d'écriture sur ce module.</p>
+  {% endif %}
 
   {% if sauvegardes %}
   <table style="margin-top:18px">
@@ -29,12 +33,16 @@
         <td>
           <div class="actions">
             <a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('sauvegarde_telecharger', nom=sv['nom']) }}" title="Télécharger" aria-label="Télécharger {{ sv['nom'] }}">{{ icons.telecharger() }}</a>
+            {% if 'w' in droits_map.get('sauvegarde', '') %}
             <form method="post" action="{{ url_for('sauvegarde_restaurer', nom=sv['nom']) }}" onsubmit="return confirm('Restaurer cette sauvegarde ? Les données actuelles seront remplacées.')">
               <button class="btn btn-secondary btn-sm" type="submit" title="Restaurer">↩ Restaurer</button>
             </form>
+            {% endif %}
+            {% if 'd' in droits_map.get('sauvegarde', '') %}
             <form method="post" action="{{ url_for('sauvegarde_supprimer', nom=sv['nom']) }}" onsubmit="return confirm('Supprimer cette sauvegarde ?')">
               <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer {{ sv['nom'] }}">{{ icons.supprimer() }}</button>
             </form>
+            {% endif %}
           </div>
         </td>
       </tr>
@@ -49,11 +57,13 @@
 <div class="card">
   <div class="section-title">↩ Restauration depuis un fichier</div>
   <p class="hint" style="margin-bottom:14px">Envoyez un fichier de base SQLite de l'application (.db). Avant le remplacement, l'état actuel est automatiquement sauvegardé dans <code class="inline">backups/</code>.</p>
+  {% if 'w' in droits_map.get('sauvegarde', '') %}
   <form method="post" action="{{ url_for('restaurer_upload') }}" enctype="multipart/form-data" onsubmit="return confirm('Restaurer depuis ce fichier ? Les données actuelles seront remplacées.')">
     <div class="inline-form">
       <input type="file" name="fichier" accept=".db,.sqlite,.sqlite3" required>
       <button class="btn btn-danger" type="submit">↩ Restaurer</button>
     </div>
   </form>
+  {% endif %}
 </div>
 {% endblock %}

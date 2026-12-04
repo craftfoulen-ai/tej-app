@@ -81,11 +81,17 @@ DROITS_MODULES = [
     ("factures", "Factures"),
     ("paiements", "Paiement"),
     ("declaration", "Déclaration RS"),
+    ("sauvegarde", "Sauvegarde/Restauration"),
 ]
 PERM_LEC, PERM_ECR, PERM_SUP = "r", "w", "d"
 PERM_LIBELLES = {"r": "lecture", "w": "écriture", "d": "suppression"}
 DROITS_DEFAUT = ",".join(f"{m}:{PERM_LEC}{PERM_ECR}{PERM_SUP}" for m, _ in DROITS_MODULES)
 MODULE_PAR_PREFIXE = (
+    ("administration_sauvegarde", "sauvegarde"),
+    ("sauvegarde", "sauvegarde"),
+    ("sauvegarder", "sauvegarde"),
+    ("restaurer_upload", "sauvegarde"),
+    ("utilisateur", "administration"),
     ("administration", "administration"),
     ("declarant", "declarant"),
     ("beneficiaire", "beneficiaires"),
@@ -96,6 +102,7 @@ MODULE_PAR_PREFIXE = (
     ("dashboard", "dashboard"),
 )
 ENDPOINT_PAR_MODULE = {
+    "sauvegarde": "administration_sauvegarde",
     "declarant": "declarant_list",
     "beneficiaires": "beneficiaire_list",
     "factures": "facture_list",
@@ -1164,7 +1171,7 @@ def exiger_connexion():
             return redirect(url_for("login"))
         flash("Accès refusé : droit manquant pour ce module.", "error")
         return redirect(url_for("dashboard"))
-    if request.endpoint.startswith("administration") and not u["is_admin"]:
+    if module == "administration" and not u["is_admin"]:
         flash("Accès réservé aux administrateurs.", "error")
         return redirect(url_for("dashboard"))
     return None
@@ -1353,6 +1360,9 @@ def utilisateur_droits(u_id):
 
 @app.route("/administration/sauvegarder", methods=["POST"])
 def sauvegarder():
+    refus = exiger_droit("sauvegarde", PERM_ECR)
+    if refus:
+        return refus
     os.makedirs(BACKUP_DIR, exist_ok=True)
     nom = f"sauvegarde-{datetime.now().strftime('%Y%m%d%H%M%S')}.db"
     shutil.copy2(DB_PATH, os.path.join(BACKUP_DIR, nom))
@@ -1362,6 +1372,9 @@ def sauvegarder():
 
 @app.route("/administration/sauvegardes/<nom>/telecharger")
 def sauvegarde_telecharger(nom):
+    refus = exiger_droit("sauvegarde", PERM_LEC)
+    if refus:
+        return refus
     if not REGEX_BACKUP_NAME.match(nom):
         abort(404)
     chemin = os.path.join(BACKUP_DIR, nom)
@@ -1372,6 +1385,9 @@ def sauvegarde_telecharger(nom):
 
 @app.route("/administration/sauvegardes/<nom>/restaurer", methods=["POST"])
 def sauvegarde_restaurer(nom):
+    refus = exiger_droit("sauvegarde", PERM_ECR)
+    if refus:
+        return refus
     if not REGEX_BACKUP_NAME.match(nom):
         abort(404)
     chemin = os.path.join(BACKUP_DIR, nom)
@@ -1385,6 +1401,9 @@ def sauvegarde_restaurer(nom):
 
 @app.route("/administration/sauvegardes/<nom>/supprimer", methods=["POST"])
 def sauvegarde_supprimer(nom):
+    refus = exiger_droit("sauvegarde", PERM_SUP)
+    if refus:
+        return refus
     if not REGEX_BACKUP_NAME.match(nom):
         abort(404)
     chemin = os.path.join(BACKUP_DIR, nom)
@@ -1396,6 +1415,9 @@ def sauvegarde_supprimer(nom):
 
 @app.route("/administration/restaurer-upload", methods=["POST"])
 def restaurer_upload():
+    refus = exiger_droit("sauvegarde", PERM_ECR)
+    if refus:
+        return refus
     fichier = request.files.get("fichier")
     if not fichier or not fichier.filename:
         flash("Sélectionnez un fichier de base (.db).", "error")
