@@ -1116,6 +1116,31 @@ def logout():
     return redirect(url_for("login"))
 
 
+@app.route("/profil/motdepasse", methods=["GET", "POST"])
+def profil_motdepasse():
+    u = query("SELECT * FROM users WHERE id=?", (session["user_id"],), one=True)
+    if request.method == "POST":
+        actuel = request.form["actuel"]
+        nouveau = request.form["nouveau"]
+        confirmation = request.form["confirmation"]
+        if not check_password_hash(u["password_hash"], actuel):
+            flash("Mot de passe actuel incorrect.", "error")
+        elif len(nouveau) < 6:
+            flash("Mot de passe : 6 caractères minimum.", "error")
+        elif nouveau != confirmation:
+            flash("La confirmation ne correspond pas au nouveau mot de passe.", "error")
+        elif check_password_hash(u["password_hash"], nouveau):
+            flash("Le nouveau mot de passe doit être différent de l'actuel.", "error")
+        else:
+            db = get_db()
+            db.execute("UPDATE users SET password_hash=? WHERE id=?",
+                       (generate_password_hash(nouveau), u["id"]))
+            db.commit()
+            flash("Mot de passe mis à jour.", "success")
+            return redirect(url_for("profil_motdepasse"))
+    return render_template("profil_motdepasse.html")
+
+
 def valider_base_sqlite(path):
     try:
         with open(path, "rb") as f:

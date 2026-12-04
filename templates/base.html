@@ -42,9 +42,16 @@
         <a href="{{ url_for('administration') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('administration') }}">{{ icons.nav_admin() }} Administration</a>
         {% endif %}
       </nav>
-      <div class="sidebar-user">
-        <span>{{ session.get('username', '') }}</span>
-        <a href="{{ url_for('logout') }}" title="Se déconnecter">Déconnexion</a>
+      <div class="sidebar-user" id="user-menu">
+        <button type="button" class="user-menu-btn" id="user-menu-btn" aria-expanded="false" aria-controls="user-dropdown">
+          <span class="user-avatar">{{ icons.nav_personne() }}</span>
+          <span class="user-name">{{ session.get('username', '') }}</span>
+          {{ icons.nav_chevron() }}
+        </button>
+        <div class="user-dropdown" id="user-dropdown" hidden>
+          <a href="{{ url_for('profil_motdepasse') }}">{{ icons.nav_cadenas() }} Changer le mot de passe</a>
+          <a href="{{ url_for('logout') }}">{{ icons.nav_sortir() }} Déconnexion</a>
+        </div>
       </div>
       <div class="sidebar-footer">Conforme XSD TEJDeclarationRS 1.0<br>Montants en millimes</div>
     </aside>
@@ -62,5 +69,26 @@
     </main>
   </div>
   <script src="{{ url_for('static', filename='filters.js') }}" defer></script>
+  <script>
+    (function () {
+      var bloc = document.getElementById("user-menu");
+      var btn = document.getElementById("user-menu-btn");
+      var menu = document.getElementById("user-dropdown");
+      if (!bloc || !btn || !menu) return;
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        menu.hidden = !menu.hidden;
+        bloc.classList.toggle("open", !menu.hidden);
+        btn.setAttribute("aria-expanded", String(!menu.hidden));
+      });
+      document.addEventListener("click", function (e) {
+        if (!menu.hidden && !menu.contains(e.target)) {
+          menu.hidden = true;
+          bloc.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

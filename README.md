@@ -79,9 +79,14 @@ Aucun document n'est envoyé au serveur.
 
 L'application est protégée par une connexion : au premier lancement, un
 compte administrateur est créé avec `admin` / `admin` (**à changer
-immédiatement** dans Administration → Utilisateurs). Les mots de passe sont
-stockés hachés (Werkzeug). La clé de session est générée dans `.secret_key`
-(ou fournie par la variable d'environnement `SECRET_KEY`).
+immédiatement**). Les mots de passe sont stockés hachés (Werkzeug). La clé de
+session est générée dans `.secret_key` (ou fournie par la variable
+d'environnement `SECRET_KEY`).
+
+Le **menu utilisateur** en bas de la barre latérale (avatar + identifiant)
+ouvre un menu déroulant avec **Changer le mot de passe** (vérification du mot
+de passe actuel, confirmation requise, 6 caractères minimum) et
+**Déconnexion**.
 
 ## Administration
 
