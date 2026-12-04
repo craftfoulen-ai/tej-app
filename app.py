@@ -199,8 +199,7 @@ def init_db():
     db.executescript(SCHEMA)
     colonnes_users = {r[1] for r in db.execute("PRAGMA table_info(users)")}
     if "droits" not in colonnes_users:
-        db.execute("ALTER TABLE users ADD COLUMN droits TEXT NOT NULL DEFAULT ?",
-                   (DROITS_DEFAUT,))
+        db.execute("ALTER TABLE users ADD COLUMN droits TEXT NOT NULL DEFAULT '" + DROITS_DEFAUT + "'")
     if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         db.execute("INSERT INTO users (username, password_hash, is_admin) VALUES (?,?,1)",
                    ("admin", generate_password_hash("admin")))
