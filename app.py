@@ -570,6 +570,13 @@ def paiement_full(p_id):
 
 @app.route("/")
 def dashboard():
+    def somme_ttc(statut):
+        return query(
+            "SELECT COALESCE(SUM(t.ttc), 0) s FROM ("
+            "SELECT f.timbre + COALESCE((SELECT SUM(l.montant_ht + l.montant_tva) "
+            "FROM ligne_facture l WHERE l.facture_id = f.id), 0) AS ttc "
+            "FROM facture f WHERE f.statut = ?) AS t", (statut,), one=True)["s"]
+
     mois_courant = date.today().strftime("%Y-%m")
     rs_mois = 0
     for p in query("SELECT id FROM paiement WHERE strftime('%Y-%m', date_paiement) = ?",
@@ -582,6 +589,9 @@ def dashboard():
         "beneficiaires": query("SELECT COUNT(*) c FROM beneficiaire", one=True)["c"],
         "factures_en_instance": query(
             "SELECT COUNT(*) c FROM facture WHERE statut='en_instance'", one=True)["c"],
+        "somme_en_instance": somme_ttc("en_instance"),
+        "somme_payees": somme_ttc("payee"),
+        "somme_totale": somme_ttc("en_instance") + somme_ttc("payee"),
         "rs_mois": rs_mois,
     }
     dernieres = query(

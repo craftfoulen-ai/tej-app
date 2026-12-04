@@ -86,6 +86,8 @@ body {
 .stat.green { border-top-color: var(--ok); }
 .stat.violet { border-top-color: var(--accent); }
 .stat.amber { border-top-color: var(--warn); }
+.stat.stat-cycle { cursor: pointer; user-select: none; transition: box-shadow .15s, transform .15s; }
+.stat.stat-cycle:hover, .stat.stat-cycle:focus-visible { box-shadow: 0 4px 14px rgba(26,136,254,.18); transform: translateY(-1px); outline: none; }
 
 /* ---- Tables ---- */
 table { width: 100%; border-collapse: collapse; }

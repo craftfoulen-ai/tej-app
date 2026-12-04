@@ -16,7 +16,14 @@
 <div class="stats">
   <div class="stat"><span class="stat-value">{{ stats.declarants }}</span><span class="stat-label">Déclarants</span></div>
   <div class="stat violet"><span class="stat-value">{{ stats.beneficiaires }}</span><span class="stat-label">Fournisseurs / bénéficiaires</span></div>
-  <div class="stat amber"><span class="stat-value">{{ stats.factures_en_instance }}</span><span class="stat-label">Factures en instance</span></div>
+  <div class="stat amber stat-cycle" id="stat-factures" role="button" tabindex="0"
+       title="Cliquer : somme en instance, somme payées, total, puis retour au nombre">
+    <span class="stat-value stat-view" data-view="0">{{ stats.factures_en_instance }}</span>
+    <span class="stat-value stat-view" data-view="1" hidden>{{ fmt(stats.somme_en_instance) }} D</span>
+    <span class="stat-value stat-view" data-view="2" hidden>{{ fmt(stats.somme_payees) }} D</span>
+    <span class="stat-value stat-view" data-view="3" hidden>{{ fmt(stats.somme_totale) }} D</span>
+    <span class="stat-label">Factures en instance</span>
+  </div>
   <div class="stat green"><span class="stat-value">{{ fmt(stats.rs_mois) }} D</span><span class="stat-label">RS retenues ce mois</span></div>
 </div>
 
@@ -55,4 +62,25 @@
   <p class="muted">Aucune facture. <a href="{{ url_for('facture_new') }}">Créer la première facture</a>.</p>
   {% endif %}
 </div>
+
+<script>
+  (function () {
+    var cartes = document.querySelectorAll(".stat-cycle");
+    cartes.forEach(function (carte) {
+      var vues = carte.querySelectorAll(".stat-view");
+      var label = carte.querySelector(".stat-label");
+      var libelles = ["Factures en instance", "Somme en instance", "Somme payées", "Total factures"];
+      var vu = 0;
+      function afficher(n) {
+        vu = n % vues.length;
+        vues.forEach(function (v, i) { v.hidden = i !== vu; });
+        if (label) label.textContent = libelles[vu] || label.textContent;
+      }
+      carte.addEventListener("click", function () { afficher(vu + 1); });
+      carte.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); afficher(vu + 1); }
+      });
+    });
+  })();
+</script>
 {% endblock %}
