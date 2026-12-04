@@ -37,7 +37,7 @@
         <td class="small muted">{{ b['email'] }}<br>{{ b['telephone'] }}</td>
         <td>
           <div class="actions">
-            <a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('beneficiaire_edit', b_id=b['id']) }}" title="Modifier" aria-label="Modifier le bénéficiaire {{ b['nom'] }}">{{ icons.modifier() }}</a>
+            <a class="btn btn-success btn-sm btn-icon" href="{{ url_for('beneficiaire_edit', b_id=b['id']) }}" title="Modifier" aria-label="Modifier le bénéficiaire {{ b['nom'] }}">{{ icons.modifier() }}</a>
             <form method="post" action="{{ url_for('beneficiaire_delete', b_id=b['id']) }}" onsubmit="return confirm('Supprimer ce bénéficiaire ?')">
               <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer le bénéficiaire {{ b['nom'] }}">{{ icons.supprimer() }}</button>
             </form>

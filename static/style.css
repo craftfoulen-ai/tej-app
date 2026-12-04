@@ -5,12 +5,13 @@
   --sidebar-soft: rgba(255, 255, 255, .08);
   --text: #344767;
   --muted: #8392ab;
-  --accent: #e91e63;
+  --accent: #1a88fe;
   --accent-2: #1abcfe;
   --ok: #16a34a;
   --warn: #d97706;
-  --err: #0b7ca8;
-  --err-soft: #e3f7fe;
+  --err: #dc2626;
+  --err-soft: #fee2e2;
+  --ok-soft: #dcfce7;
   --border: #eef0f4;
   --radius: 16px;
   --shadow: 0 4px 20px rgba(0, 0, 0, .06);
@@ -106,7 +107,7 @@ tbody tr:hover { background: #f8fafc; }
 }
 .badge-warn { background: #fef3c7; color: #92400e; }
 .badge-ok { background: #dcfce7; color: #166534; }
-.badge-err { background: var(--err-soft); color: var(--err); }
+.badge-err { background: #e3f7fe; color: #0b7ca8; }
 .badge-info { background: #e3f7fe; color: #0b7ca8; }
 
 /* ---- Forms ---- */
@@ -135,14 +136,17 @@ input:focus, select:focus, textarea:focus {
 .btn:hover { opacity: .88; }
 .btn-secondary { background: #eceef3; color: var(--text); }
 .btn-danger { background: var(--err-soft); color: var(--err); }
+.btn-success { background: var(--ok-soft); color: #166534; }
 .btn-sm { padding: 7px 14px; font-size: 12.5px; border-radius: 8px; }
 .btn-icon, .btn-secondary.btn-icon, .btn-danger.btn-icon {
   padding: 6px; border-radius: 8px; background: transparent; box-shadow: none; line-height: 0;
 }
 .btn-secondary.btn-icon { color: #1a88fe; }
-.btn-danger.btn-icon { color: #1a88fe; }
+.btn-danger.btn-icon { color: var(--err); }
+.btn-success.btn-icon { color: #16a34a; }
 .btn-icon:hover { background: #f1f3f6; opacity: 1; }
 .btn-danger.btn-icon:hover { background: var(--err-soft); }
+.btn-success.btn-icon:hover { background: var(--ok-soft); }
 .btn-icon svg { display: block; }
 .actions { display: flex; gap: 6px; align-items: center; }
 .actions form { margin: 0; }
@@ -151,7 +155,7 @@ input:focus, select:focus, textarea:focus {
 .flashes { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
 .flash { padding: 12px 16px; border-radius: 12px; font-weight: 500; }
 .flash-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-.flash-error { background: var(--err-soft); color: var(--err); border: 1px solid #bfe6f9; }
+.flash-error { background: #e3f7fe; color: #0b7ca8; border: 1px solid #bfe6f9; }
 
 /* ---- Divers ---- */
 .code-chip {
