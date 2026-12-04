@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>Génération de la déclaration RS</h1>
-    <p>Construit le fichier <code class="inline">DeclarationsRS</code> conforme au XSD TEJDeclarationRS v1.0, à téléverser sur la plateforme de télédéclaration.</p>
+    <p>Construit le fichier <code class="inline">DeclarationsRS</code> conforme au XSD TEJDeclarationRS v1.0. Chaque certificat correspond à un <strong>paiement</strong> (référence 14 caractères) dont le mois de paiement correspond à la période.</p>
   </div>
 </div>
 
@@ -42,12 +42,12 @@
       </div>
     </div>
     <div class="actions" style="margin-top:16px">
-      <button class="btn" type="submit">🔍 Rechercher les certificats</button>
+      <button class="btn" type="submit">🔍 Rechercher les paiements</button>
     </div>
   </form>
 </div>
 
-{% if factures or annulables %}
+{% if paiements or annulables %}
 <form method="post">
   <input type="hidden" name="action" value="generate">
   <input type="hidden" name="declarant_id" value="{{ declarant_id or '' }}">
@@ -56,50 +56,48 @@
   <input type="hidden" name="acte_depot" value="{{ acte_depot }}">
 
   <div class="card">
-    <div class="section-title">➕ Certificats à ajouter (période {{ mois }}/{{ annee }})</div>
-    {% if factures %}
+    <div class="section-title">➕ Paiements à déclarer (paiement en {{ mois }}/{{ annee }})</div>
+    {% if paiements %}
     <table>
       <thead>
-        <tr><th>Inclure</th><th>Référence</th><th>Bénéficiaire</th><th>Date paiement</th>
-            <th class="num">Lignes</th><th class="num">Montant HT</th><th class="num">Montant RS</th><th>Statut</th></tr>
+        <tr><th>Inclure</th><th>Référence</th><th>Fournisseur</th><th>Date paiement</th>
+            <th class="num">Factures</th><th class="num">Total HT</th><th class="num">Total TTC</th>
+            <th>Opération RS</th><th class="num">Montant RS</th></tr>
       </thead>
       <tbody>
-        {% for f in factures %}
-        {% set full = facture_full(f['id']) %}
+        {% for p in paiements %}
         <tr>
-          <td class="check-cell">
-            <input type="checkbox" name="ajouter" value="{{ f['id'] }}"
-                   {{ 'disabled' if not full['lignes'] }}>
-          </td>
-          <td><span class="code-chip">{{ f['reference'] }}</span></td>
-          <td>{{ f['beneficiaire'] }}</td>
-          <td>{{ f['date_paiement'] }}</td>
-          <td class="num">{{ full['lignes']|length }}</td>
-          <td class="num">{{ fmt(full['totaux']['ht']) }}</td>
-          <td class="num"><strong>{{ fmt(full['totaux']['rs']) }}</strong></td>
-          <td><span class="badge {{ 'badge-ok' if f['statut'] == 'declare' else 'badge-warn' }}">{{ f['statut'] }}</span></td>
+          <td class="check-cell"><input type="checkbox" name="ajouter" value="{{ p['id'] }}" checked></td>
+          <td><span class="code-chip">{{ p['reference'] }}</span></td>
+          <td>{{ p['beneficiaire']['nom'] }}</td>
+          <td>{{ p['date_paiement'] }}</td>
+          <td class="num">{{ p['totaux']['nb_factures'] }}</td>
+          <td class="num">{{ fmt(p['totaux']['ht']) }}</td>
+          <td class="num">{{ fmt(p['totaux']['ttc']) }}</td>
+          <td><span class="code-chip">{{ p['code_operation'] }}</span> <span class="small muted">{{ p['taux_rs'] }} % / {{ p['base_rs'] }}</span></td>
+          <td class="num"><strong>{{ fmt(p['totaux']['rs']) }}</strong></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    <p class="hint">Les factures sans ligne d'opération ne peuvent pas être incluses. Après génération, les certificats passent au statut « declare ».</p>
+    <p class="hint">Après génération, les paiements passent à l'état « Déclaré » et ne seront plus proposés dans les prochaines déclarations initiales.</p>
     {% else %}
-    <p class="muted">Aucun certificat pour cette période.</p>
+    <p class="muted">Aucun paiement éligible pour cette période.</p>
     {% endif %}
   </div>
 
-  {% if annulables %}
+  {% if annulables and 'w' in droits_map.get('declaration', '') %}
   <div class="card">
-    <div class="section-title">🗑️ Certificats à annuler (déjà déclarés)</div>
+    <div class="section-title">🗑️ Paiements à annuler (déjà déclarés)</div>
     <table>
-      <thead><tr><th>Annuler</th><th>Référence</th><th>Bénéficiaire</th><th>Date paiement</th></tr></thead>
+      <thead><tr><th>Annuler</th><th>Référence</th><th>Fournisseur</th><th>Date paiement</th></tr></thead>
       <tbody>
-        {% for f in annulables %}
+        {% for p in annulables %}
         <tr>
-          <td class="check-cell"><input type="checkbox" name="annuler" value="{{ f['id'] }}"></td>
-          <td><span class="code-chip">{{ f['reference'] }}</span></td>
-          <td>{{ f['beneficiaire'] }}</td>
-          <td>{{ f['date_paiement'] }}</td>
+          <td class="check-cell"><input type="checkbox" name="annuler" value="{{ p['id'] }}"></td>
+          <td><span class="code-chip">{{ p['reference'] }}</span></td>
+          <td>{{ p['beneficiaire']['nom'] }}</td>
+          <td>{{ p['date_paiement'] }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -108,7 +106,7 @@
   {% endif %}
 
   <div class="actions">
-    <button class="btn" type="submit">⬇️ Générer et télécharger le XML</button>
+    {% if 'w' in droits_map.get('declaration', '') %}<button class="btn" type="submit">⬇️ Générer et télécharger le XML</button>{% else %}<p class="muted">Lecture seule : vous n'avez pas le droit de générer une déclaration.</p>{% endif %}
   </div>
 </form>
 {% endif %}

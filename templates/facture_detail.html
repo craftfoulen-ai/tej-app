@@ -1,88 +1,82 @@
 {% extends "base.html" %}
-{% block title %}Facture {{ fac['reference'] }} — Télédéclaration RS{% endblock %}
+{% import "_icons.html" as icons %}
+{% block title %}Facture {{ fac['numero'] }} — Télédéclaration RS{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Facture <span class="code-chip">{{ fac['reference'] }}</span>
-      <span class="badge {{ statut_badge[fac['statut']] }}" style="vertical-align:middle">{{ fac['statut'] }}</span>
+    <h1>Facture <span class="code-chip">{{ fac['numero'] }}</span>
+      <span class="badge {{ statut_badge[fac['statut']] }}" style="vertical-align:middle">{{ statut_labels[fac['statut']] }}</span>
     </h1>
-    <p>Bénéficiaire : <strong>{{ benef['nom'] }}</strong> ({{ type_label }} : {{ benef['identifiant'] }}) —
-       Payée le {{ fac['date_paiement'] }} en {{ devise_label }}{% if fac['taux_change'] %} (taux {{ fac['taux_change'] }}){% endif %}</p>
+    {% if fac['statut'] == 'en_instance' and benefs|length > 1 and 'w' in droits_map.get('factures', '') %}
+    <form method="post" action="{{ url_for('facture_fournisseur', f_id=fac['id']) }}" class="inline-form">
+      Fournisseur :
+      <select name="beneficiaire_id">
+        {% for b in benefs %}
+        <option value="{{ b['id'] }}" {{ 'selected' if b['id'] == fac['beneficiaire']['id'] }}>{{ b['nom'] }} ({{ b['identifiant'] }})</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-secondary btn-sm" type="submit" title="Modifier le fournisseur">{{ icons.modifier() }}</button>
+    </form>
+    {% else %}
+    <p>Fournisseur : <strong>{{ fac['beneficiaire']['nom'] }}</strong> ({{ fac['beneficiaire']['identifiant'] }})</p>
+    {% endif %}
+    <p>
+      Date : {{ fac['date_facture'] }}
+      {% if paiement %} — Payée via <a href="{{ url_for('paiement_detail', p_id=paiement['id']) }}"><span class="code-chip">{{ paiement['reference'] }}</span></a>{% endif %}
+    </p>
   </div>
   <div class="actions">
     <a class="btn btn-secondary" href="{{ url_for('facture_list') }}">← Factures</a>
-    <a class="btn" href="{{ url_for('declaration') }}">📤 Déclaration</a>
+    <a class="btn" href="{{ url_for('paiement_nouvelle') }}">💳 Payer des factures</a>
   </div>
 </div>
 
+{% if fac['statut'] == 'en_instance' %}
+{% set ocr_config = {
+  "fields": [
+    {"id": "montant_ht", "label": "Montant HT de la ligne (dinars)", "type": "money", "target": "montant_ht"},
+    {"id": "taux_tva", "label": "Taux TVA de la ligne", "type": "taux", "target": "taux_tva", "options": taux_tva | map('string') | list}
+  ],
+  "form": "ligne-form"
+} %}
+{% include "_ocr.html" %}
+{% endif %}
+
 <div class="card">
-  <div class="section-title">➕ Ajouter une ligne d'opération</div>
-  <form method="post" action="{{ url_for('ligne_add', f_id=fac['id']) }}">
+  {% if fac['statut'] == 'en_instance' and 'w' in droits_map.get('factures', '') %}
+  <div class="section-title">➕ Ajouter une ligne</div>
+  <form method="post" action="{{ url_for('ligne_add', f_id=fac['id']) }}" enctype="multipart/form-data" id="ligne-form">
     <div class="grid-form">
-      <div class="field">
-        <label>Année facturation *</label>
-        <input name="annee_facturation" required pattern="20\d{2}" value="{{ today[:4] }}">
-      </div>
-      <div class="field full">
-        <label>Code opération (nature de l'opération soumise à RS) *</label>
-        <select name="code_operation" id="code_operation" required>
-          {% for c in codes %}
-          <option value="{{ c['code'] }}" data-taux="{{ c['taux_indicatif'] }}">{{ c['code'] }} — {{ c['libelle'][:120] }}</option>
-          {% endfor %}
-        </select>
-      </div>
       <div class="field">
         <label>Montant HT (dinars) *</label>
         <input name="montant_ht" id="montant_ht" required placeholder="ex : 1 500,500" oninput="recalc()">
       </div>
       <div class="field">
-        <label>Taux TVA</label>
+        <label>Taux TVA *</label>
         <select name="taux_tva" id="taux_tva" onchange="recalc()">
-          <option value="">Sans TVA</option>
           {% for t in taux_tva %}
-          <option value="{{ t }}">{{ t|int }} %</option>
+          <option value="{{ t }}" {{ 'selected' if t == 19 }}>{{ t }} %</option>
           {% endfor %}
         </select>
       </div>
-      <div class="field">
-        <label>Taux RS (%) *</label>
-        <input type="number" step="0.01" min="0" max="100" name="taux_rs" id="taux_rs" required oninput="recalc()">
-        <span class="hint" id="taux_hint"></span>
-      </div>
-      <div class="field">
-        <label>Assiette RS</label>
-        <select name="base_rs" id="base_rs" onchange="recalc()">
-          <option value="HT">Montant HT</option>
-          <option value="TTC">Montant TTC</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Taxe additionnelle — code</label>
-        <input name="taxe_code" placeholder="ex : RSTVA100">
-      </div>
-      <div class="field">
-        <label>Taxe additionnelle — taux (%)</label>
-        <input type="number" step="0.01" min="0" name="taxe_taux" placeholder="ex : 1">
-      </div>
-      <div class="field">
-        <div class="checkbox"><input type="checkbox" name="cnpc" id="cnpc"> <label for="cnpc">CNPC (convention de non double imposition)</label></div>
-      </div>
-      <div class="field">
-        <div class="checkbox"><input type="checkbox" name="p_charge" id="p_charge"> <label for="p_charge">Prise en charge</label></div>
-      </div>
     </div>
 
-    <div class="grid-form" style="margin-top:16px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:14px">
-      <div class="field"><label>Montant TVA</label><input readonly id="calc_tva" value="0,000"></div>
-      <div class="field"><label>Montant TTC</label><input readonly id="calc_ttc" value="0,000"></div>
-      <div class="field"><label>Montant RS</label><input readonly id="calc_rs" value="0,000"></div>
-      <div class="field"><label>Net servi</label><input readonly id="calc_net" value="0,000" style="font-weight:700"></div>
+    <div class="grid-form" style="margin-top:14px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:14px">
+      <div class="field"><label>TVA de la ligne</label><input readonly id="calc_tva" value="0,000"></div>
+      <div class="field"><label>TTC de la ligne</label><input readonly id="calc_ttc" value="0,000" style="font-weight:700"></div>
     </div>
 
-    <div class="actions" style="margin-top:16px">
+    <div class="actions" style="margin-top:14px">
       <button class="btn" type="submit">Ajouter la ligne</button>
     </div>
   </form>
+  {% else %}
+  {% if fac['statut'] != 'en_instance' %}
+  <p class="muted">Facture payée : les lignes ne sont plus modifiables. Pour la modifier, annulez d'abord le paiement {{ paiement['reference'] if paiement else '' }}.</p>
+  {% else %}
+  <p class="muted">Lecture seule : vous n'avez pas le droit d'écriture sur les factures.</p>
+  {% endif %}
+  {% endif %}
 </div>
 
 <div class="card">
@@ -90,53 +84,43 @@
   {% if fac['lignes'] %}
   <table>
     <thead>
-      <tr><th>Code opération</th><th>Année</th><th class="num">Montant HT</th><th class="num">TVA</th>
-          <th class="num">TTC</th><th class="num">Taux RS</th><th class="num">Montant RS</th>
-          <th class="num">Net servi</th><th>Flags</th><th></th></tr>
+      <tr><th class="num">#</th><th class="num">Montant HT</th><th class="num">Taux TVA</th>
+          <th class="num">TVA</th><th class="num">TTC ligne</th><th></th></tr>
     </thead>
     <tbody>
       {% for l in fac['lignes'] %}
       <tr>
-        <td><span class="code-chip" title="{{ codes | selectattr('code', 'equalto', l['code_operation']) | map(attribute='libelle') | join }}">{{ l['code_operation'] }}</span></td>
-        <td>{{ l['annee_facturation'] }}</td>
+        <td class="num muted">{{ loop.index }}</td>
         <td class="num">{{ fmt(l['montant_ht']) }}</td>
-        <td class="num">{{ fmt(l['montant_tva']) }}{% if l['taux_tva'] %} <span class="small muted">({{ l['taux_tva']|int }}%)</span>{% endif %}</td>
+        <td class="num">{{ l['taux_tva']|int }} %</td>
+        <td class="num">{{ fmt(l['montant_tva']) }}</td>
         <td class="num">{{ fmt(l['montant_ttc']) }}</td>
-        <td class="num">{{ l['taux_rs'] }} %</td>
-        <td class="num"><strong>{{ fmt(l['montant_rs']) }}</strong></td>
-        <td class="num">{{ fmt(l['montant_net_servi']) }}</td>
-        <td class="small muted">
-          {% if l['cnpc'] %}CNPC{% endif %}{% if l['p_charge'] %} · P_Charge{% endif %}
-          {% if l['taxe_code'] %} · {{ l['taxe_code'] }} ({{ l['taxe_taux'] }}%){% endif %}
-          · assiette {{ l['base_rs'] }}
-        </td>
         <td>
+          {% if fac['statut'] == 'en_instance' %}
           <form method="post" action="{{ url_for('ligne_delete', l_id=l['id']) }}" onsubmit="return confirm('Supprimer cette ligne ?')">
-            <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+            {% if 'd' in droits_map.get('factures', '') %}<button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer la ligne">{{ icons.supprimer() }}</button>{% endif %}
           </form>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}
-      <tr class="totals">
-        <td colspan="2">Totaux (millimes)</td>
-        <td class="num">{{ fmt(fac['totaux']['ht']) }}</td>
-        <td class="num">{{ fmt(fac['totaux']['tva']) }}</td>
-        <td class="num">{{ fmt(fac['totaux']['ttc']) }}</td>
-        <td></td>
-        <td class="num">{{ fmt(fac['totaux']['rs']) }}</td>
-        <td class="num">{{ fmt(fac['totaux']['net']) }}</td>
-        <td colspan="2"></td>
-      </tr>
     </tbody>
   </table>
   {% else %}
-  <p class="muted">Aucune ligne. Ajoutez au moins une opération pour inclure cette facture dans la déclaration.</p>
+  <p class="muted">Aucune ligne. Une facture doit contenir au moins une ligne.</p>
   {% endif %}
+
+  <table style="margin-top:18px; max-width:520px">
+    <tbody>
+      <tr><td>Total HT</td><td class="num">{{ fmt(fac['totaux']['ht']) }} D</td></tr>
+      <tr><td>Total TVA</td><td class="num">{{ fmt(fac['totaux']['tva']) }} D</td></tr>
+      <tr><td>Timbre fiscal</td><td class="num">{{ fmt(fac['totaux']['timbre']) }} D</td></tr>
+      <tr class="totals"><td><strong>Total TTC</strong></td><td class="num"><strong>{{ fmt(fac['totaux']['ttc']) }} D</strong></td></tr>
+    </tbody>
+  </table>
 </div>
 
 <script>
-const OPS = {{ codes | tojson }};
-
 function parseDinars(txt) {
   const s = (txt || "").replace(/[\s\u00a0]/g, "").replace(",", ".");
   const v = parseFloat(s);
@@ -149,28 +133,11 @@ function roundHalf(x) { return Math.floor(x + 0.5); }
 
 function recalc() {
   const ht = parseDinars(document.getElementById("montant_ht").value) * 1000;
-  const tvaSel = document.getElementById("taux_tva").value;
-  const tauxTva = tvaSel ? parseFloat(tvaSel) : 0;
-  const tauxRs = parseFloat(document.getElementById("taux_rs").value || 0);
+  const tauxTva = parseFloat(document.getElementById("taux_tva").value);
   const tva = roundHalf(ht * tauxTva / 100);
-  const ttc = ht + tva;
-  const base = document.getElementById("base_rs").value === "TTC" ? ttc : ht;
-  const rs = roundHalf(base * tauxRs / 100);
   document.getElementById("calc_tva").value = fmt3(tva / 1000);
-  document.getElementById("calc_ttc").value = fmt3(ttc / 1000);
-  document.getElementById("calc_rs").value = fmt3(rs / 1000);
-  document.getElementById("calc_net").value = fmt3((ttc - rs) / 1000);
+  document.getElementById("calc_ttc").value = fmt3((ht + tva) / 1000);
 }
-
-document.getElementById("code_operation").addEventListener("change", function () {
-  const code = this.value;
-  const op = OPS.find(o => o.code === code);
-  if (op) {
-    document.getElementById("taux_rs").value = op.taux_indicatif;
-    document.getElementById("taux_hint").textContent = "Taux indicatif, modifiable.";
-  }
-  recalc();
-});
 recalc();
 </script>
 {% endblock %}

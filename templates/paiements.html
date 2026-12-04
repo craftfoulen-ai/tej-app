@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Paiements — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Paiements</h1>
+    <p>Chaque paiement règle une ou plusieurs factures « En instance » d'un fournisseur et porte une référence unique de 14 caractères.</p>
+  </div>
+  {% if 'w' in droits_map.get('paiements', '') %}<a class="btn" href="{{ url_for('paiement_nouvelle') }}">➕ Nouveau paiement</a>{% endif %}
+</div>
+
+<div class="card">
+  {% if paiements %}
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="paiements-table" placeholder="Rechercher…">
+    <select class="filter-select" data-table="paiements-table" data-col-name="Déclaration">
+      <option value="">Déclaration : toutes</option>
+      <option>Non déclaré</option>
+      <option>Déclaré</option>
+      <option>Annulé</option>
+    </select>
+  </div>
+  <table id="paiements-table">
+    <thead>
+      <tr><th>Référence</th><th>Fournisseur</th><th>Déclarant</th><th>Date paiement</th>
+          <th class="num">Factures</th><th class="num">Total TTC</th>
+          <th>Opération RS</th><th class="num">Montant RS</th><th>Déclaration</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in paiements %}
+      <tr>
+        <td><span class="code-chip">{{ p['reference'] }}</span></td>
+        <td>{{ p['beneficiaire']['nom'] }}</td>
+        <td class="muted">{{ p['declarant']['raison_sociale'] }}</td>
+        <td>{{ p['date_paiement'] }}</td>
+        <td class="num">{{ p['totaux']['nb_factures'] }}</td>
+        <td class="num"><strong>{{ fmt(p['totaux']['ttc']) }} D</strong></td>
+        <td><span class="code-chip">{{ p['code_operation'] }}</span> <span class="small muted">{{ p['taux_rs'] }} % / {{ p['base_rs'] }}</span></td>
+        <td class="num">{{ fmt(p['totaux']['rs']) }} D</td>
+        <td>
+          {% if p['declaration_etat'] == 'declare' %}<span class="badge badge-ok">Déclaré</span>
+          {% elif p['declaration_etat'] == 'annule' %}<span class="badge badge-err">Annulé</span>
+          {% else %}<span class="badge badge-info">Non déclaré</span>{% endif %}
+        </td>
+        <td><a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('paiement_detail', p_id=p['id']) }}" title="Ouvrir" aria-label="Ouvrir le paiement {{ p['reference'] }}">{{ icons.ouvrir() }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucun paiement. <a href="{{ url_for('paiement_nouvelle') }}">Enregistrer un paiement</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

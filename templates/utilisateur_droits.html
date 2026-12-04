@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Droits de {{ u['username'] }} — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>🔑 Droits d'accès — {{ u['username'] }}</h1>
+    <p>{{ 'Administrateur : accès complet à tous les modules.' if u['is_admin'] else 'Pour chaque module, cochez les droits : lecture, écriture, suppression.' }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('administration_utilisateurs') }}">← Retour</a>
+</div>
+
+<div class="card">
+  {% if u['is_admin'] %}
+  <p class="muted">Ce compte est administrateur : tous les modules et tous les droits (lecture, écriture, suppression) sont accordés, et le menu Administration est visible.</p>
+  {% else %}
+  <form method="post">
+    <table class="droits-matrix">
+      <thead><tr><th>Module</th><th>Lecture</th><th>Écriture</th><th>Suppression</th></tr></thead>
+      <tbody>
+        {% for m, lbl in modules %}
+        {% set perms = droits_u.get(m, '') %}
+        <tr>
+          <td>{{ lbl }}</td>
+          {% for p in ['r', 'w', 'd'] %}
+          <td><input type="checkbox" name="droits_{{ m }}_{{ p }}" id="d-{{ m }}-{{ p }}" {{ 'checked' if p in perms }}></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" type="submit">Enregistrer les droits</button>
+      <a class="btn btn-secondary" href="{{ url_for('administration_utilisateurs') }}">Annuler</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

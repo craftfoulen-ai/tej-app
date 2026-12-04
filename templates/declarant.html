@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Déclarant — Télédéclaration RS{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -9,6 +10,7 @@
 </div>
 
 <div class="two-col">
+  {% if 'w' in droits_map.get('declarant', '') %}
   <div class="card">
     <div class="section-title">{{ '✏️ Modifier le déclarant' if edit else '➕ Nouveau déclarant' }}</div>
     <form method="post" action="{{ url_for('declarant_save') }}">
@@ -49,11 +51,15 @@
       </div>
     </form>
   </div>
+  {% endif %}
 
   <div class="card">
     <div class="section-title">📋 Déclarants enregistrés</div>
     {% if declarants %}
-    <table>
+    <div class="table-filters">
+    <input type="search" class="filter-text" data-table="declarants-table" placeholder="Rechercher…">
+  </div>
+      <table id="declarants-table">
       <thead><tr><th>Matricule</th><th>Raison sociale</th><th>Catégorie</th><th></th></tr></thead>
       <tbody>
         {% for d in declarants %}
@@ -63,10 +69,12 @@
           <td><span class="badge badge-info">{{ d['categorie'] }}</span></td>
           <td>
             <div class="actions">
-              <a class="btn btn-secondary btn-sm" href="{{ url_for('declarant_list', edit=d['id']) }}">Modifier</a>
+              {% if 'w' in droits_map.get('declarant', '') %}<a class="btn btn-success btn-sm btn-icon" href="{{ url_for('declarant_list', edit=d['id']) }}" title="Modifier" aria-label="Modifier le déclarant {{ d['raison_sociale'] }}">{{ icons.modifier() }}</a>{% endif %}
+              {% if 'd' in droits_map.get('declarant', '') %}
               <form method="post" action="{{ url_for('declarant_delete', d_id=d['id']) }}" onsubmit="return confirm('Supprimer ce déclarant ?')">
-                <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+                <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer le déclarant {{ d['raison_sociale'] }}">{{ icons.supprimer() }}</button>
               </form>
+              {% endif %}
             </div>
           </td>
         </tr>

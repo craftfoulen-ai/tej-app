@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Utilisateurs — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>👤 Administration — Utilisateurs</h1>
+    <p>Comptes, mots de passe et droits d'accès par module (lecture, écriture, suppression).</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('administration_sauvegarde') }}">💾 Sauvegarde/Restauration</a>
+</div>
+
+<div class="card">
+  <div class="section-title">👥 Liste des utilisateurs</div>
+  {% if users %}
+  <table>
+    <thead><tr><th>Identifiant</th><th>Rôle</th><th>Droits par module</th><th>Nouveau mot de passe</th><th></th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      {% set dmap = droits_par_user[u['id']] %}
+      <tr>
+        <td><strong>{{ u['username'] }}</strong>{{ ' <span class="muted small">(vous)</span>' | safe if u['id'] == session.get('user_id') }}</td>
+        <td><span class="badge {{ 'badge-info' if u['is_admin'] else 'badge-warn' }}">{{ 'Administrateur' if u['is_admin'] else 'Utilisateur' }}</span></td>
+        <td class="small">
+          {% if u['is_admin'] %}
+          <span class="muted">Tous les droits</span>
+          {% else %}
+            {% for m, lbl in modules %}{% if m in dmap %}<span class="code-chip" style="margin:1px">{{ lbl }} : {{ dmap[m] | replace('r', 'L') | replace('w', 'É') | replace('d', 'S') }}</span> {% endif %}{% endfor %}
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('utilisateur_motdepasse', u_id=u['id']) }}" class="inline-form">
+            <input type="password" name="password" placeholder="Nouveau mot de passe" required minlength="6" style="max-width:200px">
+            <button class="btn btn-secondary btn-sm" type="submit">Modifier</button>
+          </form>
+        </td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('utilisateur_droits', u_id=u['id']) }}" title="Droits d'accès">🔑 Droits</a>
+            <form method="post" action="{{ url_for('utilisateur_supprimer', u_id=u['id']) }}" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+              <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer l'utilisateur {{ u['username'] }}">{{ icons.supprimer() }}</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucun utilisateur.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="section-title">➕ Nouvel utilisateur</div>
+  <form method="post" action="{{ url_for('utilisateur_ajouter') }}">
+    <div class="grid-form">
+      <div class="field">
+        <label>Identifiant *</label>
+        <input name="username" required minlength="3" placeholder="ex : comptabilite">
+      </div>
+      <div class="field">
+        <label>Mot de passe * (6 caractères min.)</label>
+        <input type="password" name="password" required minlength="6">
+      </div>
+      <div class="field">
+        <label>Rôle</label>
+        <div class="checkbox" style="padding-top:4px">
+          <input type="checkbox" name="is_admin" id="is_admin">
+          <label for="is_admin" style="font-weight:500">Administrateur (tous les droits)</label>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Droits par module (utilisateurs non administrateurs)</label>
+        <table class="droits-matrix">
+          <thead><tr><th>Module</th><th>Lecture</th><th>Écriture</th><th>Suppression</th></tr></thead>
+          <tbody>
+            {% for m, lbl in modules %}
+            <tr>
+              <td>{{ lbl }}</td>
+              {% for p in ['r', 'w', 'd'] %}
+              <td><input type="checkbox" name="droits_{{ m }}_{{ p }}" id="nd-{{ m }}-{{ p }}" checked></td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn" type="submit">Créer l'utilisateur</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

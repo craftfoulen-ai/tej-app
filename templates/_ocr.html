@@ -1,0 +1,46 @@
+<div class="card ocr-card" id="ocr-panel">
+  <div class="section-title">📄 Importer depuis un PDF (OCR par zones)</div>
+  <p class="hint">Choisissez un fichier PDF, feuilletez les pages et dessinez une zone à la souris pour l'associer à un champ : la valeur reconnue remplit le formulaire. « Scanner toutes les pages » parcourt toutes les feuilles du PDF avec les zones définies.</p>
+  <div class="ocr-toolbar">
+    <input type="file" id="ocr-file" name="fichier_pdf" accept="application/pdf" {% if ocr_config.form %}form="{{ ocr_config.form }}"{% endif %}>
+    <button type="button" class="btn btn-secondary btn-sm" id="ocr-scan-all" disabled>🔍 Scanner toutes les pages</button>
+    <span id="ocr-status" class="muted small"></span>
+  </div>
+  <div id="ocr-error" class="flash flash-error" hidden></div>
+  <div id="ocr-viewer" hidden>
+    <div class="ocr-viewer-head">
+      <button type="button" class="btn btn-secondary btn-sm" id="ocr-prev" title="Page précédente">‹</button>
+      <span id="ocr-page-info" class="small"></span>
+      <button type="button" class="btn btn-secondary btn-sm" id="ocr-next" title="Page suivante">›</button>
+      <span class="ocr-sep"></span>
+      <button type="button" class="btn btn-secondary btn-sm" id="ocr-zoom-out" title="Réduire">−</button>
+      <span id="ocr-zoom-info" class="small"></span>
+      <button type="button" class="btn btn-secondary btn-sm" id="ocr-zoom-in" title="Agrandir">+</button>
+      <span class="muted small">Dessinez une zone avec la souris</span>
+    </div>
+    <div class="ocr-stage" id="ocr-stage">
+      <canvas id="ocr-canvas"></canvas>
+      <div id="ocr-overlay"></div>
+    </div>
+  </div>
+  <div id="ocr-zones"></div>
+  <div id="ocr-results"></div>
+</div>
+
+<dialog id="ocr-dialog">
+  <form method="dialog">
+    <div class="section-title">Associer la zone à un champ</div>
+    <div class="field">
+      <select id="ocr-dialog-field"></select>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button value="cancel" class="btn btn-secondary btn-sm">Annuler</button>
+      <button value="ok" class="btn btn-sm">Associer et lire</button>
+    </div>
+  </form>
+</dialog>
+
+<script>window.OCR_CONFIG = {{ ocr_config | tojson }};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+<script src="{{ url_for('static', filename='ocr.js') }}"></script>

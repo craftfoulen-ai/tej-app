@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% import "_icons.html" as icons %}
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -17,12 +18,47 @@
         </div>
       </div>
       <nav>
-        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">▤ Tableau de bord</a>
-        <a href="{{ url_for('declarant_list') }}" class="{{ 'active' if request.endpoint == 'declarant_list' }}">👤 Déclarant</a>
-        <a href="{{ url_for('beneficiaire_list') }}" class="{{ 'active' if request.endpoint == 'beneficiaire_list' }}">👥 Bénéficiaires</a>
-        <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">🧾 Factures</a>
-        <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">📤 Déclaration RS</a>
+        <div class="nav-label">Menu</div>
+        {% if 'dashboard' in session.get('droits_list', []) %}
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ icons.nav_dashboard() }} Tableau de bord</a>
+        {% endif %}
+        {% if 'declarant' in session.get('droits_list', []) %}
+            <a href="{{ url_for('declarant_list') }}" class="{{ 'active' if request.endpoint == 'declarant_list' }}">{{ icons.nav_personne() }} Déclarant</a>
+        {% endif %}
+        {% if 'beneficiaires' in session.get('droits_list', []) %}
+            <a href="{{ url_for('beneficiaire_list') }}" class="{{ 'active' if request.endpoint == 'beneficiaire_list' }}">{{ icons.nav_groupe() }} Bénéficiaires</a>
+        {% endif %}
+        {% if 'factures' in session.get('droits_list', []) %}
+            <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">{{ icons.nav_facture() }} Factures</a>
+        {% endif %}
+        {% if 'paiements' in session.get('droits_list', []) %}
+            <a href="{{ url_for('paiement_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('paiement') }}">{{ icons.nav_paiement() }} Paiement</a>
+        {% endif %}
+        {% if 'declaration' in session.get('droits_list', []) %}
+            <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">{{ icons.nav_declaration() }} Déclaration RS</a>
+        {% endif %}
+        {% if 'codes_operation' in session.get('droits_list', []) %}
+            <a href="{{ url_for('codes_operation_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('codes_operation') }}">{{ icons.nav_codes() }} Code opération</a>
+        {% endif %}
+        {% if session.get('is_admin') or 'sauvegarde' in session.get('droits_list', []) %}
+        <div class="nav-label">Administration</div>
+        {% if session.get('is_admin') %}
+        <a href="{{ url_for('administration_utilisateurs') }}" class="nav-sub {{ 'active' if request.endpoint and request.endpoint in ('administration', 'administration_utilisateurs', 'utilisateur_droits') }}">{{ icons.nav_groupe() }} Utilisateurs</a>
+        {% endif %}
+        <a href="{{ url_for('administration_sauvegarde') }}" class="nav-sub {{ 'active' if request.endpoint and (request.endpoint.startswith('sauvegarde') or request.endpoint == 'restaurer_upload') }}">{{ icons.nav_admin() }} Sauvegarde/Restauration</a>
+        {% endif %}
       </nav>
+      <div class="sidebar-user" id="user-menu">
+        <button type="button" class="user-menu-btn" id="user-menu-btn" aria-expanded="false" aria-controls="user-dropdown">
+          <span class="user-avatar">{{ icons.nav_personne() }}</span>
+          <span class="user-name">{{ session.get('username', '') }}</span>
+          {{ icons.nav_chevron() }}
+        </button>
+        <div class="user-dropdown" id="user-dropdown" hidden>
+          <a href="{{ url_for('profil_motdepasse') }}">{{ icons.nav_cadenas() }} Changer le mot de passe</a>
+          <a href="{{ url_for('logout') }}">{{ icons.nav_sortir() }} Déconnexion</a>
+        </div>
+      </div>
       <div class="sidebar-footer">Conforme XSD TEJDeclarationRS 1.0<br>Montants en millimes</div>
     </aside>
     <main class="content">
@@ -38,5 +74,27 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  <script src="{{ url_for('static', filename='filters.js') }}" defer></script>
+  <script>
+    (function () {
+      var bloc = document.getElementById("user-menu");
+      var btn = document.getElementById("user-menu-btn");
+      var menu = document.getElementById("user-dropdown");
+      if (!bloc || !btn || !menu) return;
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        menu.hidden = !menu.hidden;
+        bloc.classList.toggle("open", !menu.hidden);
+        btn.setAttribute("aria-expanded", String(!menu.hidden));
+      });
+      document.addEventListener("click", function (e) {
+        if (!menu.hidden && !menu.contains(e.target)) {
+          menu.hidden = true;
+          bloc.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

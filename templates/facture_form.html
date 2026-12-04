@@ -3,14 +3,24 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Nouvelle facture / certificat</h1>
-    <p>La référence est la <code class="inline">Ref_certif_chez_declarant</code> transmise dans le fichier XML.</p>
+    <h1>Nouvelle facture fournisseur</h1>
+    <p>Le numéro sert de <code class="inline">Ref_certif_chez_declarant</code> dans le fichier XML de déclaration.</p>
   </div>
   <a class="btn btn-secondary" href="{{ url_for('facture_list') }}">← Retour</a>
 </div>
 
+{% set ocr_config = {
+  "fields": [
+    {"id": "numero", "label": "Numéro de facture", "type": "identifiant", "target": "numero"},
+    {"id": "date_facture", "label": "Date de facture", "type": "date", "target": "date_facture"},
+    {"id": "timbre", "label": "Timbre fiscal (dinars)", "type": "money", "target": "timbre"}
+  ],
+  "form": "facture-form"
+} %}
+{% include "_ocr.html" %}
+
 <div class="card">
-  <form method="post">
+  <form method="post" enctype="multipart/form-data" id="facture-form">
     <div class="grid-form">
       <div class="field">
         <label>Déclarant *</label>
@@ -21,7 +31,7 @@
         </select>
       </div>
       <div class="field">
-        <label>Bénéficiaire *</label>
+        <label>Bénéficiaire / Fournisseur *</label>
         <select name="beneficiaire_id" required>
           {% for b in benefs %}
           <option value="{{ b['id'] }}">{{ b['nom'] }} ({{ b['identifiant'] }})</option>
@@ -29,31 +39,22 @@
         </select>
       </div>
       <div class="field">
-        <label>Référence certificat *</label>
-        <input name="reference" required placeholder="FAC-2025-001">
+        <label>Numéro de facture *</label>
+        <input name="numero" required placeholder="FAC-2025-001">
       </div>
       <div class="field">
-        <label>Date de paiement *</label>
-        <input type="date" name="date_paiement" required value="{{ today }}">
+        <label>Date de facture *</label>
+        <input type="date" name="date_facture" required value="{{ today }}">
       </div>
       <div class="field">
-        <label>Devise de paiement</label>
-        <select name="devise_code">
-          <option value="">TND — Dinar tunisien</option>
-          {% for dv in devises %}
-          <option value="{{ dv['code'] }}">{{ dv['code'] }} — {{ dv['libelle'] }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label>Taux de change (si devise)</label>
-        <input type="number" step="any" min="0" name="taux_change" placeholder="ex : 3.1">
+        <label>Timbre fiscal (dinars)</label>
+        <input name="timbre" value="1,000" placeholder="1,000">
       </div>
     </div>
     <div class="actions" style="margin-top:16px">
       <button class="btn" type="submit">Créer la facture</button>
     </div>
-    <p class="hint">Les lignes d'opération (codes RS1 à RS11) sont ajoutées à l'étape suivante.</p>
+    <p class="hint">Le Total HT, Total TVA et Total TTC sont calculés à partir des lignes (taux TVA 0, 7, 13 ou 19 %).</p>
   </form>
 </div>
 {% endblock %}

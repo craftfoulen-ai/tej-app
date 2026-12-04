@@ -1,38 +1,59 @@
 {% extends "base.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Tableau de bord — Télédéclaration RS{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
     <h1>Tableau de bord</h1>
-    <p>Suivi des retenues à la source et génération de la télédéclaration (format TEJ v1.0).</p>
+    <p>Factures fournisseurs, paiements et télédéclaration des retenues à la source (format TEJ v1.0).</p>
   </div>
-  <a class="btn" href="{{ url_for('declaration') }}">📤 Générer une déclaration</a>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('paiement_nouvelle') }}">💳 Nouveau paiement</a>
+    <a class="btn" href="{{ url_for('declaration') }}">📤 Générer une déclaration</a>
+  </div>
 </div>
 
 <div class="stats">
   <div class="stat"><span class="stat-value">{{ stats.declarants }}</span><span class="stat-label">Déclarants</span></div>
-  <div class="stat violet"><span class="stat-value">{{ stats.beneficiaires }}</span><span class="stat-label">Bénéficiaires</span></div>
-  <div class="stat amber"><span class="stat-value">{{ stats.factures }}</span><span class="stat-label">Factures / certificats</span></div>
+  <div class="stat violet"><span class="stat-value">{{ stats.beneficiaires }}</span><span class="stat-label">Fournisseurs / bénéficiaires</span></div>
+  <div class="stat amber stat-cycle" id="stat-factures" role="button" tabindex="0"
+       title="Cliquer : somme en instance, somme payées, total, puis retour au nombre">
+    <span class="stat-value stat-view" data-view="0">{{ stats.factures_en_instance }}</span>
+    <span class="stat-value stat-view" data-view="1" hidden>{{ fmt(stats.somme_en_instance) }} D</span>
+    <span class="stat-value stat-view" data-view="2" hidden>{{ fmt(stats.somme_payees) }} D</span>
+    <span class="stat-value stat-view" data-view="3" hidden>{{ fmt(stats.somme_totale) }} D</span>
+    <span class="stat-label">Factures en instance</span>
+  </div>
   <div class="stat green"><span class="stat-value">{{ fmt(stats.rs_mois) }} D</span><span class="stat-label">RS retenues ce mois</span></div>
 </div>
 
 <div class="card">
   <div class="section-title">🧾 Dernières factures</div>
   {% if dernieres %}
-  <table>
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="dernieres-table" placeholder="Rechercher…">
+    <select class="filter-select" data-table="dernieres-table" data-col-name="Statut">
+      <option value="">Statut : tous</option>
+      <option>En instance</option>
+      <option>Payée</option>
+    </select>
+  </div>
+  <table id="dernieres-table">
     <thead>
-      <tr><th>Référence</th><th>Bénéficiaire</th><th>Déclarant</th><th>Date paiement</th><th class="num">Montant RS</th><th>Statut</th><th></th></tr>
+      <tr><th>N°</th><th>Fournisseur</th><th>Date</th><th class="num">Total HT</th><th class="num">Total TTC</th>
+          <th>Paiement</th><th>Statut</th><th></th></tr>
     </thead>
     <tbody>
       {% for f in dernieres %}
       <tr>
-        <td><span class="code-chip">{{ f['reference'] }}</span></td>
-        <td>{{ f['beneficiaire'] }}</td>
-        <td class="muted">{{ f['declarant'] }}</td>
-        <td>{{ f['date_paiement'] }}</td>
-        <td class="num">{{ fmt(f['total_rs']) }} D</td>
-        <td><span class="badge {{ statut_badge[f['statut']] }}">{{ f['statut'] }}</span></td>
-        <td><a class="btn btn-secondary btn-sm" href="{{ url_for('facture_detail', f_id=f['id']) }}">Ouvrir</a></td>
+        <td><span class="code-chip">{{ f['numero'] }}</span></td>
+        <td>{{ f['fournisseur'] }}</td>
+        <td>{{ f['date_facture'] }}</td>
+        <td class="num">{{ fmt(f['totaux']['ht']) }}</td>
+        <td class="num">{{ fmt(f['totaux']['ttc']) }}</td>
+        <td>{% if f['paiement_ref'] %}<span class="code-chip">{{ f['paiement_ref'] }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><span class="badge {{ statut_badge[f['statut']] }}">{{ statut_labels[f['statut']] }}</span></td>
+        <td><a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('facture_detail', f_id=f['id']) }}" title="Ouvrir" aria-label="Ouvrir la facture {{ f['numero'] }}">{{ icons.ouvrir() }}</a></td>
       </tr>
       {% endfor %}
     </tbody>
@@ -41,4 +62,25 @@
   <p class="muted">Aucune facture. <a href="{{ url_for('facture_new') }}">Créer la première facture</a>.</p>
   {% endif %}
 </div>
+
+<script>
+  (function () {
+    var cartes = document.querySelectorAll(".stat-cycle");
+    cartes.forEach(function (carte) {
+      var vues = carte.querySelectorAll(".stat-view");
+      var label = carte.querySelector(".stat-label");
+      var libelles = ["Factures en instance", "Somme en instance", "Somme payées", "Total factures"];
+      var vu = 0;
+      function afficher(n) {
+        vu = n % vues.length;
+        vues.forEach(function (v, i) { v.hidden = i !== vu; });
+        if (label) label.textContent = libelles[vu] || label.textContent;
+      }
+      carte.addEventListener("click", function () { afficher(vu + 1); });
+      carte.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); afficher(vu + 1); }
+      });
+    });
+  })();
+</script>
 {% endblock %}

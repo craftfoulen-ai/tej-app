@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Nouveau paiement — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Nouveau paiement</h1>
+    <p>Choisissez le fournisseur à payer : ses factures « En instance » s'affichent pour sélection.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('paiement_list') }}">← Paiements</a>
+</div>
+
+<div class="card">
+  <div class="section-title">1️⃣ Choix du fournisseur à payer</div>
+  <form method="get" action="{{ url_for('paiement_nouvelle') }}">
+    <div class="grid-form">
+      <div class="field">
+        <label>Déclarant (société qui paie) *</label>
+        <select name="declarant_id" required>
+          <option value="">—</option>
+          {% for d in declarants %}
+          <option value="{{ d['id'] }}" {{ 'selected' if declarant_id == d['id']|string }}>{{ d['raison_sociale'] }} ({{ d['matricule_fiscal'] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Bénéficiaire / Fournisseur à payer *</label>
+        <select name="beneficiaire_id" required>
+          <option value="">—</option>
+          {% for b in benefs %}
+          <option value="{{ b['id'] }}" {{ 'selected' if beneficiaire_id == b['id']|string }}>{{ b['nom'] }} ({{ b['identifiant'] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" type="submit">🔍 Afficher les factures en instance</button>
+    </div>
+  </form>
+</div>
+
+{% if fournisseur %}
+<div class="card">
+  <div class="section-title">2️⃣ Factures « En instance » de {{ fournisseur['nom'] }} ({{ factures|length }})</div>
+  {% if factures %}
+  <form method="post" action="{{ url_for('paiement_creer') }}">
+    <input type="hidden" name="declarant_id" value="{{ declarant_id }}">
+    <input type="hidden" name="beneficiaire_id" value="{{ beneficiaire_id }}">
+    <div class="table-filters">
+    <input type="search" class="filter-text" data-table="factures-instance-table" placeholder="Rechercher…">
+  </div>
+      <table id="factures-instance-table">
+      <thead>
+        <tr><th>Payer</th><th>N°</th><th>Date facture</th><th class="num">Total HT</th>
+            <th class="num">Total TVA</th><th class="num">Timbre</th><th class="num">Total TTC</th><th class="num">Lignes</th></tr>
+      </thead>
+      <tbody>
+        {% for f in factures %}
+        <tr>
+          <td class="check-cell"><input type="checkbox" name="factures" value="{{ f['id'] }}" checked></td>
+          <td><span class="code-chip">{{ f['numero'] }}</span></td>
+          <td>{{ f['date_facture'] }}</td>
+          <td class="num">{{ fmt(f['totaux']['ht']) }}</td>
+          <td class="num">{{ fmt(f['totaux']['tva']) }}</td>
+          <td class="num">{{ fmt(f['totaux']['timbre']) }}</td>
+          <td class="num"><strong>{{ fmt(f['totaux']['ttc']) }}</strong></td>
+          <td class="num">{{ f['lignes']|length }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="section-title" style="margin-top:22px">3️⃣ Détails du paiement et de la retenue à la source</div>
+    <div class="grid-form">
+      <div class="field">
+        <label>Date de paiement *</label>
+        <input type="date" name="date_paiement" required value="{{ today }}">
+      </div>
+      <div class="field full">
+        <label>Code opération (nature soumise à RS) *</label>
+        <select name="code_operation" id="code_operation" required>
+          {% for c in codes %}
+          <option value="{{ c['code'] }}" data-taux="{{ c['taux'] }}">{{ c['code'] }} — {{ c['libelle'][:120] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Taux RS (%) *</label>
+        <input type="number" step="0.01" min="0" max="100" name="taux_rs" id="taux_rs" required>
+        <span class="hint" id="taux_hint">Taux indicatif, modifiable.</span>
+      </div>
+      <div class="field">
+        <label>Assiette RS</label>
+        <select name="base_rs">
+          <option value="TTC" selected>Montant TTC (y compris TVA)</option>
+          <option value="HT">Montant HT</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="checkbox"><input type="checkbox" name="cnpc" id="cnpc"> <label for="cnpc">CNPC (convention de non double imposition)</label></div>
+      </div>
+      <div class="field">
+        <div class="checkbox"><input type="checkbox" name="p_charge" id="p_charge"> <label for="p_charge">Prise en charge</label></div>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" type="submit">✓ Enregistrer le paiement</button>
+    </div>
+    <p class="hint">Une référence de paiement unique de 14 caractères sera générée automatiquement (ex : PAY251103X7K2A).</p>
+  </form>
+  {% else %}
+  <p class="muted">Aucune facture en instance pour ce fournisseur.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<script>
+const OPS = {{ codes | tojson }};
+document.getElementById("code_operation").addEventListener("change", function () {
+  const op = OPS.find(o => o.code === this.value);
+  if (op) document.getElementById("taux_rs").value = op.taux;
+});
+</script>
+{% endblock %}

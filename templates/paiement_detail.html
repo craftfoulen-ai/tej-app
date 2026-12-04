@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Paiement {{ p['reference'] }} — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Paiement <span class="code-chip">{{ p['reference'] }}</span></h1>
+    <p>Fournisseur : <strong>{{ p['beneficiaire']['nom'] }}</strong> ({{ p['beneficiaire']['identifiant'] }}) —
+       Déclarant : {{ p['declarant']['raison_sociale'] }} — Payé le <strong>{{ p['date_paiement'] }}</strong></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('paiement_list') }}">← Paiements</a>
+    <a class="btn" href="{{ url_for('declaration') }}">📤 Déclaration</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">🧾 Factures réglées ({{ p['factures']|length }})</div>
+  {% if p['factures'] %}
+  <div class="table-filters">
+    <input type="search" class="filter-text" data-table="paiement-factures-table" placeholder="Rechercher…">
+  </div>
+    <table id="paiement-factures-table">
+    <thead>
+      <tr><th>N°</th><th>Date facture</th><th class="num">Total HT</th><th class="num">Total TVA</th>
+          <th class="num">Timbre</th><th class="num">Total TTC</th><th class="num">Lignes</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for f in p['factures'] %}
+      <tr>
+        <td><span class="code-chip">{{ f['numero'] }}</span></td>
+        <td>{{ f['date_facture'] }}</td>
+        <td class="num">{{ fmt(f['totaux']['ht']) }}</td>
+        <td class="num">{{ fmt(f['totaux']['tva']) }}</td>
+        <td class="num">{{ fmt(f['totaux']['timbre']) }}</td>
+        <td class="num"><strong>{{ fmt(f['totaux']['ttc']) }}</strong></td>
+        <td class="num">{{ f['lignes']|length }}</td>
+        <td><a class="btn btn-secondary btn-sm btn-icon" href="{{ url_for('facture_detail', f_id=f['id']) }}" title="Ouvrir" aria-label="Ouvrir la facture {{ f['numero'] }}">{{ icons.ouvrir() }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucune facture rattachée à ce paiement.</p>
+  {% endif %}
+
+  <table style="margin-top:18px; max-width:560px">
+    <tbody>
+      <tr><td>Total HT</td><td class="num">{{ fmt(p['totaux']['ht']) }} D</td></tr>
+      <tr><td>Total TVA</td><td class="num">{{ fmt(p['totaux']['tva']) }} D</td></tr>
+      <tr><td>Timbres fiscaux</td><td class="num">{{ fmt(p['totaux']['timbre']) }} D</td></tr>
+      <tr><td><strong>Total TTC payé</strong></td><td class="num"><strong>{{ fmt(p['totaux']['ttc']) }} D</strong></td></tr>
+      <tr><td>Retenue à la source ({{ p['taux_rs'] }} %, assiette {{ p['base_rs'] }})</td><td class="num">- {{ fmt(p['totaux']['rs']) }} D</td></tr>
+      <tr><td><strong>Net servi</strong></td><td class="num"><strong>{{ fmt(p['totaux']['net']) }} D</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="section-title">⚖️ Paramètres de la retenue à la source</div>
+  <table style="max-width:720px">
+    <tbody>
+      <tr><td>Code opération</td><td><span class="code-chip">{{ p['code_operation'] }}</span> <span class="small muted">{{ op_libelle }}</span></td></tr>
+      <tr><td>Taux RS / assiette</td><td>{{ p['taux_rs'] }} % sur le montant {{ p['base_rs'] }}</td></tr>
+      <tr><td>Flags</td><td class="small muted">{% if p['cnpc'] %}CNPC{% endif %}{% if p['p_charge'] %} · Prise en charge{% endif %}{% if not p['cnpc'] and not p['p_charge'] %}—{% endif %}</td></tr>
+      <tr><td>État déclaration</td><td>
+        {% if p['declaration_etat'] == 'declare' %}<span class="badge badge-ok">Déclaré</span>
+        {% elif p['declaration_etat'] == 'annule' %}<span class="badge badge-err">Annulé</span>
+        {% else %}<span class="badge badge-info">Non déclaré</span>{% endif %}
+      </td></tr>
+    </tbody>
+  </table>
+  {% if p['declaration_etat'] != 'declare' and 'd' in droits_map.get('paiements', '') %}
+  <div class="actions" style="margin-top:16px">
+    <form method="post" action="{{ url_for('paiement_annuler', p_id=p['id']) }}"
+          onsubmit="return confirm('Annuler ce paiement ? Les factures repasseront « En instance ».')">
+      <button class="btn btn-danger" type="submit">✕ Annuler le paiement</button>
+    </form>
+  </div>
+  <p class="hint">Les factures repassent « En instance » et pourront être réglées par un nouveau paiement.</p>
+  {% endif %}
+</div>
+{% endblock %}
