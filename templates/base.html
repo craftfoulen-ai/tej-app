@@ -19,12 +19,24 @@
       </div>
       <nav>
         <div class="nav-label">Menu</div>
-        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ icons.nav_dashboard() }} Tableau de bord</a>
-        <a href="{{ url_for('declarant_list') }}" class="{{ 'active' if request.endpoint == 'declarant_list' }}">{{ icons.nav_personne() }} Déclarant</a>
-        <a href="{{ url_for('beneficiaire_list') }}" class="{{ 'active' if request.endpoint == 'beneficiaire_list' }}">{{ icons.nav_groupe() }} Bénéficiaires</a>
-        <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">{{ icons.nav_facture() }} Factures</a>
-        <a href="{{ url_for('paiement_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('paiement') }}">{{ icons.nav_paiement() }} Paiement</a>
-        <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">{{ icons.nav_declaration() }} Déclaration RS</a>
+        {% if 'dashboard' in session.get('droits_list', []) %}
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ icons.nav_dashboard() }} Tableau de bord</a>
+        {% endif %}
+        {% if 'declarant' in session.get('droits_list', []) %}
+            <a href="{{ url_for('declarant_list') }}" class="{{ 'active' if request.endpoint == 'declarant_list' }}">{{ icons.nav_personne() }} Déclarant</a>
+        {% endif %}
+        {% if 'beneficiaires' in session.get('droits_list', []) %}
+            <a href="{{ url_for('beneficiaire_list') }}" class="{{ 'active' if request.endpoint == 'beneficiaire_list' }}">{{ icons.nav_groupe() }} Bénéficiaires</a>
+        {% endif %}
+        {% if 'factures' in session.get('droits_list', []) %}
+            <a href="{{ url_for('facture_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('facture') }}">{{ icons.nav_facture() }} Factures</a>
+        {% endif %}
+        {% if 'paiements' in session.get('droits_list', []) %}
+            <a href="{{ url_for('paiement_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('paiement') }}">{{ icons.nav_paiement() }} Paiement</a>
+        {% endif %}
+        {% if 'declaration' in session.get('droits_list', []) %}
+            <a href="{{ url_for('declaration') }}" class="{{ 'active' if request.endpoint == 'declaration' }}">{{ icons.nav_declaration() }} Déclaration RS</a>
+        {% endif %}
         {% if session.get('is_admin') %}
         <div class="nav-label">Administration</div>
         <a href="{{ url_for('administration') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('administration') }}">{{ icons.nav_admin() }} Administration</a>

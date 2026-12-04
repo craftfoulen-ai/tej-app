@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Droits de {{ u['username'] }} — Télédéclaration RS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>🔑 Droits d'accès — {{ u['username'] }}</h1>
+    <p>{{ 'Administrateur : accès complet à tous les modules.' if u['is_admin'] else 'Cochez les modules autorisés pour cet utilisateur.' }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('administration') }}">← Retour</a>
+</div>
+
+<div class="card">
+  {% if u['is_admin'] %}
+  <p class="muted">Ce compte est administrateur : tous les modules sont accessibles et le menu Administration est visible.</p>
+  {% else %}
+  <form method="post">
+    <div class="grid-form">
+      {% for m, lbl in modules %}
+      <div class="field">
+        <div class="checkbox" style="padding-top:0">
+          <input type="checkbox" name="droits" id="d-{{ m }}" value="{{ m }}" {{ 'checked' if m in droits_u }}>
+          <label for="d-{{ m }}" style="font-weight:500">{{ lbl }}</label>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" type="submit">Enregistrer les droits</button>
+      <a class="btn btn-secondary" href="{{ url_for('administration') }}">Annuler</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -26,9 +26,12 @@
           </form>
         </td>
         <td>
-          <form method="post" action="{{ url_for('utilisateur_supprimer', u_id=u['id']) }}" onsubmit="return confirm('Supprimer cet utilisateur ?')">
-            <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer l'utilisateur {{ u['username'] }}">{{ icons.supprimer() }}</button>
-          </form>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('utilisateur_droits', u_id=u['id']) }}" title="Droits d'accès">🔑 Droits</a>
+            <form method="post" action="{{ url_for('utilisateur_supprimer', u_id=u['id']) }}" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+              <button class="btn btn-danger btn-sm btn-icon" type="submit" title="Supprimer" aria-label="Supprimer l'utilisateur {{ u['username'] }}">{{ icons.supprimer() }}</button>
+            </form>
+          </div>
         </td>
       </tr>
       {% endfor %}
@@ -53,7 +56,18 @@
         <label>Rôle</label>
         <div class="checkbox" style="padding-top:4px">
           <input type="checkbox" name="is_admin" id="is_admin">
-          <label for="is_admin" style="font-weight:500">Administrateur</label>
+          <label for="is_admin" style="font-weight:500">Administrateur (tous les droits)</label>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Modules autorisés (utilisateurs non administrateurs)</label>
+        <div class="grid-form">
+          {% for m, lbl in modules %}
+          <div class="checkbox" style="padding-top:0">
+            <input type="checkbox" name="droits" id="nd-{{ m }}" value="{{ m }}" checked>
+            <label for="nd-{{ m }}" style="font-weight:500">{{ lbl }}</label>
+          </div>
+          {% endfor %}
         </div>
       </div>
     </div>

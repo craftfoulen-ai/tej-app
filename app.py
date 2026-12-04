@@ -74,6 +74,32 @@ REGEX_CIN = re.compile(r"^\d{8}$")
 REGEX_EMAIL = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
 REGEX_ANNEE = re.compile(r"^20\d{2}$")
 LONGUEUR_REFERENCE = 14
+DROITS_MODULES = [
+    ("dashboard", "Tableau de bord"),
+    ("declarant", "Déclarant"),
+    ("beneficiaires", "Bénéficiaires"),
+    ("factures", "Factures"),
+    ("paiements", "Paiement"),
+    ("declaration", "Déclaration RS"),
+]
+DROITS_DEFAUT = ",".join(m for m, _ in DROITS_MODULES)
+MODULE_PAR_PREFIXE = (
+    ("administration", "administration"),
+    ("declarant", "declarant"),
+    ("beneficiaire", "beneficiaires"),
+    ("facture", "factures"),
+    ("ligne", "factures"),
+    ("paiement", "paiements"),
+    ("declaration", "declaration"),
+    ("dashboard", "dashboard"),
+)
+ENDPOINT_PAR_MODULE = {
+    "declarant": "declarant_list",
+    "beneficiaires": "beneficiaire_list",
+    "factures": "facture_list",
+    "paiements": "paiement_list",
+    "declaration": "declaration",
+}
 
 # ---------------------------------------------------------------------------
 # Base de données
@@ -131,7 +157,8 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0,1))
+    is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0,1)),
+    droits TEXT NOT NULL DEFAULT 'dashboard,declarant,beneficiaires,factures,paiements,declaration'
 );
 CREATE TABLE IF NOT EXISTS ligne_facture (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -170,6 +197,10 @@ def init_db():
             os.replace(DB_PATH, DB_PATH + "-old-" + datetime.now().strftime("%Y%m%d%H%M%S"))
             db = sqlite3.connect(DB_PATH)
     db.executescript(SCHEMA)
+    colonnes_users = {r[1] for r in db.execute("PRAGMA table_info(users)")}
+    if "droits" not in colonnes_users:
+        db.execute("ALTER TABLE users ADD COLUMN droits TEXT NOT NULL DEFAULT ?",
+                   (DROITS_DEFAUT,))
     if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         db.execute("INSERT INTO users (username, password_hash, is_admin) VALUES (?,?,1)",
                    ("admin", generate_password_hash("admin")))
@@ -1025,13 +1056,38 @@ REGEX_BACKUP_NAME = re.compile(r"^[A-Za-z0-9._-]+\.db$")
 TABLES_REQUISES = {"users", "declarant", "beneficiaire", "facture", "ligne_facture", "paiement"}
 
 
+def droits_utilisateur(u):
+    if u["is_admin"]:
+        return {m for m, _ in DROITS_MODULES}
+    return {d.strip() for d in (u["droits"] or "").split(",") if d.strip()}
+
+
 @app.before_request
 def exiger_connexion():
     if request.endpoint in (None, "static", "login"):
         return None
     if "user_id" not in session:
         return redirect(url_for("login", next=request.path))
-    if request.endpoint.startswith("administration") and not session.get("is_admin"):
+    u = query("SELECT * FROM users WHERE id=?", (session["user_id"],), one=True)
+    if u is None:
+        session.clear()
+        return redirect(url_for("login"))
+    droits = droits_utilisateur(u)
+    session["is_admin"] = bool(u["is_admin"])
+    session["droits_list"] = sorted(droits)
+    module = next((m for pref, m in MODULE_PAR_PREFIXE
+                   if request.endpoint.startswith(pref)), None)
+    if module and module != "administration" and module not in droits:
+        if module == "dashboard":
+            premier = next((m for m, _ in DROITS_MODULES if m in droits), None)
+            if premier:
+                return redirect(url_for(ENDPOINT_PAR_MODULE[premier]))
+            session.clear()
+            flash("Aucun droit d'accès n'a été attribué à votre compte.", "error")
+            return redirect(url_for("login"))
+        flash("Accès refusé : droit manquant pour ce module.", "error")
+        return redirect(url_for("dashboard"))
+    if request.endpoint.startswith("administration") and not u["is_admin"]:
         flash("Accès réservé aux administrateurs.", "error")
         return redirect(url_for("dashboard"))
     return None
@@ -1100,7 +1156,7 @@ def administration():
                     "date": datetime.fromtimestamp(os.path.getmtime(chemin)),
                 })
     return render_template("administration.html", users=users, sauvegardes=sauvegardes,
-                           fmt=fmt_dinars)
+                           modules=DROITS_MODULES, fmt=fmt_dinars)
 
 
 @app.route("/administration/utilisateurs/ajouter", methods=["POST"])
@@ -1112,11 +1168,16 @@ def utilisateur_ajouter():
     elif len(motdepasse) < 6:
         flash("Mot de passe : 6 caractères minimum.", "error")
     else:
+        modules_valides = {m for m, _ in DROITS_MODULES}
+        droits = [d for d in request.form.getlist("droits") if d in modules_valides]
+        if not droits:
+            flash("Sélectionnez au moins un module pour cet utilisateur.", "error")
+            return redirect(url_for("administration"))
         db = get_db()
         try:
-            db.execute("INSERT INTO users (username, password_hash, is_admin) VALUES (?,?,?)",
+            db.execute("INSERT INTO users (username, password_hash, is_admin, droits) VALUES (?,?,?,?)",
                        (username, generate_password_hash(motdepasse),
-                        1 if request.form.get("is_admin") else 0))
+                        1 if request.form.get("is_admin") else 0, ",".join(droits)))
             db.commit()
             flash(f"Utilisateur {username} créé.", "success")
         except sqlite3.IntegrityError:
@@ -1155,6 +1216,26 @@ def utilisateur_supprimer(u_id):
     db.commit()
     flash(f"Utilisateur {u['username']} supprimé.", "success")
     return redirect(url_for("administration"))
+
+
+@app.route("/administration/utilisateurs/<int:u_id>/droits", methods=["GET", "POST"])
+def utilisateur_droits(u_id):
+    u = query("SELECT * FROM users WHERE id=?", (u_id,), one=True)
+    if u is None:
+        abort(404)
+    if request.method == "POST":
+        modules_valides = {m for m, _ in DROITS_MODULES}
+        droits = [d for d in request.form.getlist("droits") if d in modules_valides]
+        if not droits:
+            flash("Sélectionnez au moins un module.", "error")
+            return redirect(url_for("utilisateur_droits", u_id=u_id))
+        db = get_db()
+        db.execute("UPDATE users SET droits=? WHERE id=?", (",".join(droits), u_id))
+        db.commit()
+        flash(f"Droits de {u['username']} mis à jour.", "success")
+        return redirect(url_for("administration"))
+    return render_template("utilisateur_droits.html", u=u, modules=DROITS_MODULES,
+                           droits_u=droits_utilisateur(u))
 
 
 @app.route("/administration/sauvegarder", methods=["POST"])

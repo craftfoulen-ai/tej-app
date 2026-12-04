@@ -90,6 +90,10 @@ Menu réservé aux administrateurs :
 - **Utilisateurs** : création (identifiant + mot de passe + rôle),
   changement de mot de passe, suppression (impossible de supprimer son
   propre compte ou le dernier administrateur) ;
+- **Droits d'accès** : par utilisateur, module par module (tableau de
+  bord, déclarant, bénéficiaires, factures, paiement, déclaration RS).
+  Le menu latéral n'affiche que les modules autorisés et toute route
+  non autorisée est refusée ; les administrateurs ont tous les droits ;
 - **Sauvegarde** : copie de `rs.db` dans `backups/`, liste des sauvegardes
   avec téléchargement, restauration et suppression ;
 - **Restauration** : depuis une sauvegarde existante ou depuis un fichier
